@@ -1593,16 +1593,15 @@ let nt;function flash(t,ms=3500){clearTimeout(nt);$('note').textContent=t;$('not
 
 /* ---------- online: the host's page runs the match, others send their barrier ---------- */
 // bump on every update, so each copy shows which build it is
-const VERSION='1.22';$('ver').textContent='Version '+VERSION;
+const VERSION='1.23';$('ver').textContent='Version '+VERSION;
 let room=null,net=null;
 // away from claude.ai (GitHub Pages or any other web host) there's no shared room service, so matches connect browser to browser
 // with PeerJS. The first page to open a match code becomes its hub. Everyone else connects to it, and the hub passes each
 // player's presence on to the others, so the rest of the game sees the same kind of room it gets on claude.ai.
 // There is no public list of open matches this way: friends join with the code or the QR code.
 const PJ='robo-rally-kc-';
-// direct links are found with public STUN servers. PeerJS's own free relay (TURN) server was shut down, so a network that blocks
-// direct links between devices needs a TURN server: add one here, e.g. {urls:'turn:host:3478',username:'…',credential:'…'}
-const TURN=[];
+// direct links are found with public STUN servers; when a network blocks direct links, the game relays through Kyle's Metered TURN account (20 GB free a month)
+const TURN=[{urls:'stun:stun.relay.metered.ca:80'},{urls:['turn:global.relay.metered.ca:80','turn:global.relay.metered.ca:80?transport=tcp','turn:global.relay.metered.ca:443','turns:global.relay.metered.ca:443?transport=tcp'],username:'71393463260b6f3ff29351e8',credential:'Co0Ip8iohjgPmHc5'}];
 function peerRoom(){const opts=window.__peerOpts||{debug:0,config:{iceServers:[{urls:['stun:stun.l.google.com:19302','stun:stun1.l.google.com:19302']},{urls:'stun:stun.cloudflare.com:3478'},...TURN]}};
   const join=(name,stage=()=>{})=>new Promise((res,rej)=>{const map=new Map,cbs=[],fails=[],conns=new Map;let me=null,hub=false,toHub=null,dead=false,mine={},peer,done=false;
     const ok=v=>{if(!done){done=true;res(v)}},no=e=>{if(!done){done=true;dead=true;try{peer&&peer.destroy()}catch(x){}rej(e)}};
