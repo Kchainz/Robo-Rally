@@ -695,7 +695,7 @@ let menuSrc=null,storyOn=false; // storyOn: the story is showing, so the menu mu
 // countdown voice: four clips cut from Kyle's countdown sample (three, two, one from 64.13 s, 65.16 s and 66.05 s; go from 91.64 s; five and four from 62.07 s and 63.04 s, added after go for the end-of-match countdown), kept as [start, length] in the short file "voice"
 const VOICE=[[0,0.84],[1.14,0.81],[2.25,0.83],[3.38,0.71],[4.6,0.83],[5.7,0.76]];let voiceBuf=null,voiceLoad=0;
 // loading bar: the music sits at the end of this file, so how far the page has read is roughly which music block it has reached
-{const L=[['endsong',0.025],['leadcheer',0.034],['voice',0.039],['song2',0.048],['song0',0.447],['song1',0.684],['goldboom',0.985],['heart',0.994],['ann0',0.996],['ann1',0.998]],bar=$('ld');const tick=()=>{if(document.readyState!='loading'){bar.firstChild.style.width='100%';bar.classList.add('done');setTimeout(()=>bar.remove(),700);return}
+{const L=[['endsong',0.025],['leadcheer',0.035],['voice',0.040],['song2',0.048],['song0',0.447],['song1',0.684],['goldboom',0.985],['heart',0.994],['ann0',0.996],['ann1',0.998]],bar=$('ld');const tick=()=>{if(document.readyState!='loading'){bar.firstChild.style.width='100%';bar.classList.add('done');setTimeout(()=>bar.remove(),700);return}
   let f=.03;for(const[id,x]of L)if(document.getElementById(id))f=Math.max(f,x);bar.firstChild.style.width=(f*100).toFixed(1)+'%';setTimeout(tick,200)};tick()}
 function voiceGet(){if(voiceBuf||voiceLoad||!ac||document.readyState=='loading')return;const t=document.getElementById('voice');if(!t)return;voiceLoad=1;
   try{const raw=atob(t.textContent.trim()),u=new Uint8Array(raw.length);for(let j=0;j<raw.length;j++)u[j]=raw.charCodeAt(j);ac.decodeAudioData(u.buffer).then(b=>voiceBuf=b).catch(()=>voiceLoad=0)}catch(e){voiceLoad=0}}
@@ -1593,15 +1593,18 @@ let nt;function flash(t,ms=3500){clearTimeout(nt);$('note').textContent=t;$('not
 
 /* ---------- online: the host's page runs the match, others send their barrier ---------- */
 // bump on every update, so each copy shows which build it is
-const VERSION='1.21';$('ver').textContent='Version '+VERSION;
+const VERSION='1.22';$('ver').textContent='Version '+VERSION;
 let room=null,net=null;
 // away from claude.ai (GitHub Pages or any other web host) there's no shared room service, so matches connect browser to browser
 // with PeerJS. The first page to open a match code becomes its hub. Everyone else connects to it, and the hub passes each
 // player's presence on to the others, so the rest of the game sees the same kind of room it gets on claude.ai.
 // There is no public list of open matches this way: friends join with the code or the QR code.
 const PJ='robo-rally-kc-';
-function peerRoom(){const opts=window.__peerOpts||{debug:0};
-  const join=name=>new Promise((res,rej)=>{const map=new Map,cbs=[],fails=[],conns=new Map;let me=null,hub=false,toHub=null,dead=false,mine={},peer,done=false;
+// direct links are found with public STUN servers. PeerJS's own free relay (TURN) server was shut down, so a network that blocks
+// direct links between devices needs a TURN server: add one here, e.g. {urls:'turn:host:3478',username:'…',credential:'…'}
+const TURN=[];
+function peerRoom(){const opts=window.__peerOpts||{debug:0,config:{iceServers:[{urls:['stun:stun.l.google.com:19302','stun:stun1.l.google.com:19302']},{urls:'stun:stun.cloudflare.com:3478'},...TURN]}};
+  const join=(name,stage=()=>{})=>new Promise((res,rej)=>{const map=new Map,cbs=[],fails=[],conns=new Map;let me=null,hub=false,toHub=null,dead=false,mine={},peer,done=false;
     const ok=v=>{if(!done){done=true;res(v)}},no=e=>{if(!done){done=true;dead=true;try{peer&&peer.destroy()}catch(x){}rej(e)}};
     const view=()=>[...map.entries()].map(([id,p])=>({peer:id,sameTab:id==me,kind:'viewer',presence:p}));
     const fire=(left=[])=>{const ps=view();for(const f of cbs)try{f({peers:ps,left})}catch(e){console.error(e)}};
@@ -1616,14 +1619,14 @@ function peerRoom(){const opts=window.__peerOpts||{debug:0};
         c.on('data',m=>{if(m&&m.t=='set'&&conns.has(c.peer)){const p=merge(m.o||{},map.get(c.peer));map.set(c.peer,p);bcast({t:'p',id:c.peer,p});fire()}});
         const gone=()=>{if(!conns.has(c.peer))return;conns.delete(c.peer);const p=map.get(c.peer);map.delete(c.peer);bcast({t:'bye',id:c.peer});fire([{peer:c.peer,presence:p}])};
         c.on('close',gone);c.on('error',gone)});
-      peer.on('error',e=>{if(!me&&e.type=='unavailable-id'){try{peer.destroy()}catch(x){}asClient()}else if(!me)no(e)});
+      peer.on('error',e=>{if(!me&&e.type=='unavailable-id'){try{peer.destroy()}catch(x){}asClient()}else if(!me)no(new Error('Couldn’t reach the match server. Check your internet connection and try again.'))});
       peer.on('disconnected',()=>{if(!dead)try{peer.reconnect()}catch(e){}})};
     const asClient=()=>{peer=new Peer(opts);
-      peer.on('open',id=>{me=id;map.set(me,mine);toHub=peer.connect(PJ+name,{reliable:true});
+      peer.on('open',id=>{me=id;map.set(me,mine);stage('Found the match. Linking to the host…');toHub=peer.connect(PJ+name,{reliable:true});
         toHub.on('open',()=>{try{toHub.send({t:'set',o:mine})}catch(e){}ok(api)});
         toHub.on('data',m=>{if(!m)return;if(m.t=='all'){map.clear();for(const[id,p]of m.peers)map.set(id,p);map.set(me,mine);fire()}else if(m.t=='p'){if(m.id!=me)map.set(m.id,m.p);fire()}else if(m.t=='bye'){const p=map.get(m.id);map.delete(m.id);fire([{peer:m.id,presence:p}])}});
-        toHub.on('close',fail);toHub.on('error',fail);setTimeout(()=>no(new Error('No match found')),12000)});
-      peer.on('error',e=>{if(!done)no(e);else if(e.type=='network'||e.type=='peer-unavailable'){}})};
+        toHub.on('close',fail);toHub.on('error',fail);setTimeout(()=>no(new Error('Found the match, but couldn’t link to the host. Some Wi-Fi networks block devices from connecting to each other.')),15000)});
+      peer.on('error',e=>{if(!done)no(new Error(e.type=='peer-unavailable'?'No match found with that code.':'Couldn’t reach the match server. Check your internet connection and try again.'))})};
     asHub()});
   return{presence:()=>Promise.resolve(),onPeers:()=>{},peers:()=>[],join,p2p:true}}
 const clean=(v,d='Player')=>(typeof v=='string'?v.replace(/[\p{C}]/gu,'').trim().slice(0,12):'')||d;
@@ -1646,7 +1649,7 @@ function listGames(peers){const L=$('games'),a=peers.filter(p=>!p.sameTab&&p.pre
   $('openTop').hidden=!a.length;$('openTop').lastElementChild.replaceChildren(...rows());
   if(a.length)L.replaceChildren(...rows());else L.textContent='None yet. Host one, and friends on this page will see it here.'}
 const busy=v=>{for(const b of $('netOn').querySelectorAll('button'))b.disabled=v};
-async function enter(code){busy(true);try{return await room.join('bb-'+code.toLowerCase())}catch(e){flash('Could not open that match. Try again.');return null}finally{busy(false)}}
+async function enter(code){busy(true);flash('Connecting to match '+code+'…',0);try{const r=await room.join('bb-'+code.toLowerCase(),m=>flash(m,0));flash('');return r}catch(e){flash(room.p2p&&e&&e.message?e.message:'Could not open that match. Try again.',9000);return null}finally{busy(false)}}
 async function hostNet(tv){const A='BCDFGHJKLMNPRSTVWXZ',code=Array.from({length:4},()=>A[Math.random()*A.length|0]).join(''),r=await enter(code);if(!r)return;
   mode='host';view=0;net={tv,r,code,seat:[null,null,null,null],nm:[],hs:{},gs:{},st:'lobby',ver:0,last:0};fresh();S.ph='over';endShown=true;
   r.onPeers(hostPeers,()=>dropped('Connection lost'));hostPeers({peers:r.peers()});lobby();drawQR()}
