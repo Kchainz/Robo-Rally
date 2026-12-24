@@ -4,7 +4,7 @@ Robo Rally game created on Claude.
 
 A four-player force-field ball game in a single HTML file. Slide your force field, smash balls back with good timing, and get them into your rivals' goals.
 
-**Play:** https://kchainz.github.io/robo-rally/
+**Play:** https://kchainz.github.io/Robo-Rally/
 
 - **Same screen:** up to 4 players on one keyboard or with controllers, with computer players in the empty seats.
 - **TV + phones:** open the game on a TV or laptop, and everyone's phone becomes a controller.
