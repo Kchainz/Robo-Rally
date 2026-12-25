@@ -416,6 +416,8 @@ body.ctl main,body.ctl #pads{display:none}body.ctl #ctl{display:flex}
 @media(max-height:500px){body.ctl #hud{display:none}body.ctl #bar{min-height:0;padding-block:4px}#ctl{padding-top:4px;gap:8px}#ctlTop{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:6px 16px}#ctl h2{font-size:20px}#ctlTop .big{width:auto;min-height:44px}#keysP.side{flex-direction:row}}
 /* phone controller proportions: a pill-shaped stick (sideways for top and bottom robots, upright for the side ones) and round Hit and Dash buttons */
 #keysP{display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-rows:auto auto;align-items:center;justify-items:center;align-content:center;gap:16px 14px}
+body.ctl.cfg main{display:block;overflow:auto}body.ctl.cfg #ctl,body.ctl.cfg #stage{display:none}body.ctl.cfg #panel{position:static;width:auto;max-width:560px;margin:0 auto;height:auto;max-height:none}
+#ctlCfg{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;width:100%}#ctlCfg[hidden]{display:none}#ctlCfg button{margin:0;min-height:44px;padding:6px 4px;font-size:14px;background:#ffffff1f;color:#fff;box-shadow:inset 0 0 0 2px #ffffff4d}
 #ctlLb{background:#ffffff1f;color:#fff;box-shadow:inset 0 0 0 2px #ffffff4d;opacity:1}
 #keysP .stk{grid-column:1;grid-row:1/3}#keysP .dsh{grid-column:2;grid-row:1}#keysP div[data-k="h"]{grid-column:2;grid-row:2}
 #keysP .stk{flex:0 0 auto;width:min(100%,210px);height:clamp(112px,32vw,150px);border-radius:999px}
@@ -433,7 +435,7 @@ body.ctl main,body.ctl #pads{display:none}body.ctl #ctl{display:flex}
 }
 </style>
 <section id="ctl" aria-label="Controller">
-  <div id="ctlTop"><h2 id="ctlT"></h2><p id="ctlS" role="status"></p><label id="ctlName">Your name <input id="pname" maxlength="12" autocomplete="off"></label><button class="alt" id="ctlCh" hidden></button><button class="big" id="ctlGo" hidden></button><button class="alt" id="ctlLb" hidden>Back to lobby</button></div>
+  <div id="ctlTop"><h2 id="ctlT"></h2><p id="ctlS" role="status"></p><label id="ctlName">Your name <input id="pname" maxlength="12" autocomplete="off"></label><button class="alt" id="ctlCh" hidden></button><button class="big" id="ctlGo" hidden></button><button class="alt" id="ctlLb" hidden>Back to lobby</button><div id="ctlCfg" hidden><button class="alt" data-p="pSetup">Match setup</button><button class="alt" data-p="pPow">Power-ups</button><button class="alt" data-p="pRules">Rules</button></div></div>
   <div id="keysP"><div data-k="j" class="stk" role="slider"><i class="kn"></i></div><div data-k="d" role="button" class="num dsh" aria-label="Dash">Dash</div><div data-k="h" role="button" class="num">Hit</div></div>
 </section>
 <div id="pads" hidden></div>
@@ -772,7 +774,7 @@ let menuSrc=null,storyOn=false; // storyOn: the story is showing, so the menu mu
 // countdown voice: four clips cut from Kyle's countdown sample (three, two, one from 64.13 s, 65.16 s and 66.05 s; go from 91.64 s; five and four from 62.07 s and 63.04 s, added after go for the end-of-match countdown), kept as [start, length] in the short file "voice"
 const VOICE=[[0,0.84],[1.14,0.81],[2.25,0.83],[3.38,0.71],[4.6,0.83],[5.7,0.76]];let voiceBuf=null,voiceLoad=0;
 // loading bar: the music sits at the end of this file, so how far the page has read is roughly which music block it has reached
-{const L=[['endsong',0.035],['leadcheer',0.048],['voice',0.054],['song2',0.065],['song0',0.455],['song1',0.686],['goldboom',0.980],['heart',0.992],['ann0',0.994],['ann1',0.997]],bar=$('ld');const tick=()=>{if(document.readyState!='loading'){bar.firstChild.style.width='100%';bar.classList.add('done');setTimeout(()=>bar.remove(),700);return}
+{const L=[['endsong',0.035],['leadcheer',0.048],['voice',0.055],['song2',0.065],['song0',0.455],['song1',0.686],['goldboom',0.980],['heart',0.992],['ann0',0.994],['ann1',0.997]],bar=$('ld');const tick=()=>{if(document.readyState!='loading'){bar.firstChild.style.width='100%';bar.classList.add('done');setTimeout(()=>bar.remove(),700);return}
   let f=.03;for(const[id,x]of L)if(document.getElementById(id))f=Math.max(f,x);bar.firstChild.style.width=(f*100).toFixed(1)+'%';setTimeout(tick,200)};tick()}
 function voiceGet(){if(voiceBuf||voiceLoad||!ac||document.readyState=='loading')return;const t=document.getElementById('voice');if(!t)return;voiceLoad=1;
   try{const raw=atob(t.textContent.trim()),u=new Uint8Array(raw.length);for(let j=0;j<raw.length;j++)u[j]=raw.charCodeAt(j);ac.decodeAudioData(u.buffer).then(b=>voiceBuf=b).catch(()=>voiceLoad=0)}catch(e){voiceLoad=0}}
@@ -1602,7 +1604,7 @@ function hud(){{const d=mode=='demo';if(document.body.classList.contains('demo')
 // let go of the winner close-up: back to the normal view
 function unhold(){$('winfx').hidden=true;$('seeR').hidden=true;if(gfx){gfx.focus(null);gfx.calm()}}
 function show(id){$('ver').hidden=id!='pMenu';if(id!='pEnd')unhold();for(const p of['pMenu','pRoom','pEnd','pPause','pPow','pSet','pRules','pHow','pSetup','pChar'])$(p).hidden=p!=id;if(id=='pMenu')$('optHere').append($('opts'));if(id=='pRoom')$('optNet').append($('opts'));$('panel').hidden=!id;document.querySelector('main').classList.toggle('menu',!!id);document.body.classList.toggle('inplay',!id&&mode!='demo');$('pause').hidden=!(mode=='local'&&!id)&&!((mode=='host'||mode=='client')&&!id);$('pause').textContent=mode=='local'?'Pause':'Leave';if(id)$('panel').scrollTop=0;pads();gfx&&gfx.place()}
-const seg=(id,opts,get,set)=>{const d=$(id);d.innerHTML=opts.map((o,i)=>`<button data-i="${i}">${o}</button>`).join('');const up=()=>[...d.children].forEach((b,i)=>b.setAttribute('aria-pressed',i==get()));d.onclick=e=>{const b=e.target.closest('button');if(b){set(+b.dataset.i);up();save()}};up();return up};
+const SEGS=[];const seg=(id,opts,get,set)=>{const d=$(id);d.innerHTML=opts.map((o,i)=>`<button data-i="${i}">${o}</button>`).join('');const up=()=>[...d.children].forEach((b,i)=>b.setAttribute('aria-pressed',i==get()));d.onclick=e=>{const b=e.target.closest('button');if(b){set(+b.dataset.i);up();save()}};up();SEGS.push(up);return up};
 seg('np',[1,2,3,4],()=>pref.np-1,i=>{pref.np=i+1;keys()});keys();
 // changing an option updates the preview match at once, and the lobby's friends too
 const setupN=()=>{const e=document.getElementById('setupN');if(e)e.textContent=LV[pref.lv][0]+' CPUs · '+SPEED[pref.sv][0]+' balls'};
@@ -1616,12 +1618,17 @@ const mateUp=()=>$('mateBox').hidden=!pref.tm;
 seg('tm',['Free for all','2 vs 2'],()=>pref.tm,i=>{pref.tm=i;mateUp();live()});seg('mate',['Red','Yellow','Green'],()=>pref.mate-1,i=>{pref.mate=i+1;live()});mateUp();
 const swUp=()=>{$('splBox').hidden=!(pref.op&SPLIT);for(const b of document.querySelectorAll('.sw[data-o]'))b.setAttribute('aria-checked',!!(pref.op&b.dataset.o));const n=[1,4,8,16,64,128,256].filter(q=>pref.op&q).length;$('powN').textContent=n?n+' of 7 on':'Off'};
 for(const b of document.querySelectorAll('.sw[data-o]'))b.onclick=()=>{pref.op^=+b.dataset.o;swUp();live()};
-{const up=()=>{$('pf').value=pref.pf;$('pfN').textContent=PF[pref.pf][0];$('pf').style.setProperty('--p',`calc(13px + (100% - 26px) * ${pref.pf/4})`)};$('pf').oninput=()=>{pref.pf=+$('pf').value;up();live()};up()}
+let pfUp;{const up=pfUp=()=>{$('pf').value=pref.pf;$('pfN').textContent=PF[pref.pf][0];$('pf').style.setProperty('--p',`calc(13px + (100% - 26px) * ${pref.pf/4})`)};$('pf').oninput=()=>{pref.pf=+$('pf').value;up();live()};up()}
+// the rules a TV match's first phone can change: each key with its smallest and largest value
+const RK={sv:[0,3],dr:[0,DROPS.length-1],op:[0,1023],tm:[0,1],end:[0,3],mate:[1,3],mx:[1,5],pts:[1,10],ru:[0,2],spl:[2,3],pf:[0,4],ko:[30,60],tl:[30,180],lv:[0,3]};
+const rlOf=()=>{const o={};for(const k in RK)o[k]=pref[k]|0;return o};
+const rlSet=o=>{if(!o||typeof o!='object')return;for(const k in RK){const v=Number(o[k]);if(Number.isInteger(v))pref[k]=cl(v,RK[k][0],RK[k][1])}};
+function prefUI(){SEGS.forEach(f=>f());swUp();mateUp();endUp();pfUp();setupN()}
 const CAPS=1|4|8|16|64|128|256;$('allOn').onclick=()=>{pref.op|=CAPS;swUp();live()};$('allOff').onclick=()=>{pref.op&=~CAPS;swUp();live()};swUp();
-$('powBtn').onclick=()=>show('pPow');$('setBtn').onclick=$('setBtn2').onclick=()=>show('pSet');$('setupBtn').onclick=()=>show('pSetup');$('setDone').onclick=$('rulesDone').onclick=$('howDone').onclick=$('setupDone').onclick=()=>show(net?'pRoom':mode=='local'&&paused?'pPause':'pMenu');// in an online or TV lobby only the host changes the rules; everyone else sees the host's choices
+$('powBtn').onclick=()=>show('pPow');$('setBtn').onclick=$('setBtn2').onclick=()=>show('pSet');$('setupBtn').onclick=()=>show('pSetup');$('setDone').onclick=$('rulesDone').onclick=$('howDone').onclick=$('setupDone').onclick=()=>net&&net.pad?cfg(null):show(net?'pRoom':mode=='local'&&paused?'pPause':'pMenu');// in an online or TV lobby only the host changes the rules; everyone else sees the host's choices
 $('rulesBtn').onclick=$('rulesBtn2').onclick=$('rulesBtn3').onclick=()=>{const ro=mode=='client';$('rulesP').textContent=ro?'The host picks the rules for this match.':'Turn these on or off for the match.';for(const b of $('pRules').querySelectorAll('.sw[data-o]')){b.disabled=ro;b.setAttribute('aria-checked',!!((ro?S.op:pref.op)&b.dataset.o))}show('pRules')};$('howBtn').onclick=$('howBtn2').onclick=$('howBtn3').onclick=()=>show('pHow');
 // graphics: High has everything; Low drops shadows, renders at normal resolution and hides the factory extras
-seg('gq',['High','Low'],()=>pref.gq?1:0,i=>{pref.gq=i;gfx&&gfx.quality(i);gqMsg()});const gqMsg=()=>$('gqMsg').textContent=pref.gq?'Low: no shadows, lower resolution, and no cranes, drones or welder. Best for older laptops and phones.':'High: shadows, full detail and the whole living factory.';gqMsg();gfx&&gfx.quality(pref.gq|0);$('powDone').onclick=()=>show(net?'pRoom':'pMenu');
+seg('gq',['High','Low'],()=>pref.gq?1:0,i=>{pref.gq=i;gfx&&gfx.quality(i);gqMsg()});const gqMsg=()=>$('gqMsg').textContent=pref.gq?'Low: no shadows, lower resolution, and no cranes, drones or welder. Best for older laptops and phones.':'High: shadows, full detail and the whole living factory.';gqMsg();gfx&&gfx.quality(pref.gq|0);$('powDone').onclick=()=>net&&net.pad?cfg(null):show(net?'pRoom':'pMenu');
 const endUp=()=>{const L=pref.end==3;$('ptsBox').hidden=pref.end==0||L;$('timeBox').hidden=pref.end==1;$('tl').value=L?pref.ko:pref.tl;$('tlab').textContent=L?'Last place knocked out every':'Time limit';$('tl').step=L?15:30;
   $('tLess').setAttribute('aria-label',L?'15 seconds less':'30 seconds less');$('tMore').setAttribute('aria-label',L?'15 seconds more':'30 seconds more');$('pts').value=pref.pts;$('ptsU').textContent=pref.pts==1?'point':'points';$('tLess').disabled=L?pref.ko<=30:pref.tl<=30;$('tMore').disabled=L?pref.ko>=60:pref.tl>=180;$('pLess').disabled=pref.pts<=1;$('pMore').disabled=pref.pts>=10};
 seg('endBy',['Time','Points','Either','Last standing'],()=>pref.end,i=>{pref.end=i;endUp();live()});
@@ -1810,7 +1817,7 @@ let nt;function flash(t,ms=3500){clearTimeout(nt);$('note').textContent=t;$('not
 
 /* ---------- online: the host's page runs the match, others send their barrier ---------- */
 // bump on every update, so each copy shows which build it is
-const VERSION='1.34';$('ver').textContent='Version '+VERSION;
+const VERSION='1.35';$('ver').textContent='Version '+VERSION;
 let room=null,net=null;
 // away from claude.ai (GitHub Pages or any other web host) there's no shared room service, so matches connect browser to browser
 // with PeerJS. The first page to open a match code becomes its hub. Everyone else connects to it, and the hub passes each
@@ -1882,7 +1889,7 @@ function hostPeers({peers}){if(!net||mode!='host')return;const ids=new Set(peers
     net.nm[s]=clean(p.presence.name,net.tv?CN[s]:'Player');net['p'+s]=p;net.cc=net.cc||[];net.rc=net.rc||[];if(!net.tv){const pc=p.presence.ch;net.cc[s]=Number.isInteger(pc)&&pc>=0&&pc<4?pc:null;net.rc[s]=net.st=='chars'&&p.presence.rd===1?1:0}}
   names=[0,1,2,3].map(s=>s<first?nick():net.seat[s]?net.nm[s]:'CPU');
   // the first player in can start the match, or the next one, from their phone
-  const lead=net.tv&&net.seat.find(Boolean),lp=lead&&peers.find(p=>p.peer==lead);if(lp){const lb=num(lp.presence.lb)|0;net.lbs=net.lbs||{};if(lb>(net.lbs[lead]|0)){net.lbs[lead]=lb;if(net.st=='play'&&S.ph=='over'){$('chg').onclick();return}}const g=num(lp.presence.go);if(g!=net.gs[lead]){net.gs[lead]=g;if(net.st=='lobby'){lobby();return netChars()}if(net.st=='play'&&S.ph=='over'){lobby();return startNet()}}}
+  const lead=net.tv&&net.seat.find(Boolean),lp=lead&&peers.find(p=>p.peer==lead);if(lp){const rl=lp.presence.rl;if(rl&&net.st=='lobby'){const j=JSON.stringify(rl);if(j!=net.rlj){net.rlj=j;rlSet(rl);prefUI();live()}}const lb=num(lp.presence.lb)|0;net.lbs=net.lbs||{};if(lb>(net.lbs[lead]|0)){net.lbs[lead]=lb;if(net.st=='play'&&S.ph=='over'){$('chg').onclick();return}}const g=num(lp.presence.go);if(g!=net.gs[lead]){net.gs[lead]=g;if(net.st=='lobby'){lobby();return netChars()}if(net.st=='play'&&S.ph=='over'){lobby();return startNet()}}}
   lobby();send(true)}
 function lobby(){if(!net)return;const n=(net.tv?0:1)+net.seat.filter(Boolean).length;$('card').hidden=mode!='host'||net.st!='lobby';$('cardC').textContent=net.code;$('cardT').textContent=net.tv?'Scan to use your phone as a controller':'Scan to join';$('chip').hidden=!(net.tv&&net.st!='lobby');$('chip').textContent='Join: '+net.code;$('fs').hidden=!net.tv;
   if(mode=='host')room&&room.presence({open:{code:net.code,name:nick(),n,tv:net.tv?1:0}}).catch(()=>{});
@@ -1904,7 +1911,7 @@ function netChars(){if(!net||mode!='host')return;net.st='chars';net.rc=[];CS3.op
 $('startNet').onclick=netChars;
 function send(now){if(!net||mode!='host')return;const t=performance.now();if(!now&&t-net.last<(S.ph=='over'?400:30))return;net.last=t;
   const o={lm:S.lm,ko:S.ko,du:S.du,nx:r3(S.nx),kn:S.kn,ord:S.ord,sv:S.sv,dr:S.dr,op:S.op,tp:S.tp,mx:S.mx,goal:S.goal,ru:S.ru,sd:r3(S.sd),cp:S.cp&&[S.cp.k,r3(S.cp.x),r3(S.cp.z)],pk:{...S.pk,x:r3(S.pk.x),z:r3(S.pk.z)},ph:S.ph,el:r3(S.el),len:S.len,c:r3(S.c),sc:S.sc,n:S.n,g:{...S.g,x:r3(S.g.x),z:r3(S.g.z)},win:S.win,st:S.st,cl:S.cl,p:S.p.map(p=>[r3(p.x),r3(p.v),r3(p.h),r3(p.ch),r3(p.pw),r3(p.wd),r3(p.fz),r3(p.sb),r3(p.st),r3(p.sl),p.dh?1:0]),b:S.b.map(b=>[b.i,r3(b.x),r3(b.z),r3(b.vx),r3(b.vz),b.l,r3(b.w),r3(b.d),b.f,b.g,b.rc|0,b.fi?1:0]),cs:net.st!='play'?chars():S.cs,chp:net.st!='play'?(pref.chp?1:0):S.chp};
-  net.r.presence({host:1,tv:net.tv?1:0,st:net.st,rd:[0,1,2,3].map(s=>net.rc&&net.rc[s]?1:0),seat:net.seat.map((p,s)=>p||(s||net.tv?0:1)),names,q:++net.ver,s:o}).catch(()=>{})}
+  net.r.presence({host:1,tv:net.tv?1:0,st:net.st,rd:[0,1,2,3].map(s=>net.rc&&net.rc[s]?1:0),seat:net.seat.map((p,s)=>p||(s||net.tv?0:1)),names,q:++net.ver,s:o,...(net.tv&&net.st=='lobby'?{rl:rlOf()}:{})}).catch(()=>{})}
 for(const[f,i]of[['joinF','jcode'],['joinT','tcode']])$(f).onsubmit=e=>{e.preventDefault();const c=$(i).value.toUpperCase().replace(/[^A-Z]/g,'');if(c.length!=4)return flash('Codes are four letters');join(c)};
 async function join(code){if(net)return;const r=await enter(code);if(!r||net)return;mode='client';view=0;fresh();S.ph='over';endShown=true;names=['…','…','…','…'];
   net={r,code,seat:[null,null,null,null],st:'lobby',q:-1,hits:0,seen:performance.now(),joined:performance.now(),in:false};r.presence({pl:1,name:pref.nick,i:{x:0,v:0,h:0},...(pref.myc!=null?{ch:pref.myc}:{})}).catch(()=>{});
@@ -1925,7 +1932,7 @@ function clientPeers({peers,left}){if(!net||mode!='client')return;
     S.st=[0,1,2,3].map(i=>[0,1,2,3,4,5].map(j=>cl(num(o.st&&o.st[i]&&o.st[i][j])|0,0,999)));S.cl=o.cl?{n:num(o.cl.n),k:[3,4].includes(num(o.cl.k))?num(o.cl.k):0,s:seat(o.cl.s)}:{n:0,k:0,s:-1};
     S.b=o.b.slice(0,9).map(b=>({i:num(b[0]),x:cl(num(b[1]),-14,14),z:cl(num(b[2]),-14,14),vx:cl(num(b[3]),-60,60),vz:cl(num(b[4]),-60,60),l:seat(b[5]),w:cl(num(b[6]),-3,3),d:num(b[7]),f:cl(num(b[8]),0,2),g:b[9]?1:0,rc:cl(num(b[10]),0,999)|0,fi:b[11]?1:0,k:0}));
     S.cs=[0,1,2,3].map(i=>cl(num(Array.isArray(o.cs)&&o.cs[i])|0,0,3));S.chp=o.chp?1:0;perks(S);net.rdv=[0,1,2,3].map(i=>Array.isArray(d.rd)&&d.rd[i]===1);
-    if(net.pad){net.st=['play','chars'].includes(d.st)?d.st:'lobby';ctl(d)}else{if(d.st=='chars'&&net.st=='lobby'){net.st='chars';CS3.open(true)}else if(d.st=='lobby'&&net.st=='chars'){net.st='lobby';CS3.close()}else if(d.st=='lobby'&&net.st=='play'){net.st='lobby';show('pRoom');flash('The host went back to the lobby to change the rules.')}if(net.st=='lobby')lobby()}}catch(e){console.warn('bad state from host',e)}}
+    if(net.pad){net.st=['play','chars'].includes(d.st)?d.st:'lobby';if(d.rl)net.hrl=d.rl;if(net.st!='lobby'&&document.body.classList.contains('cfg'))cfg(null);ctl(d)}else{if(d.st=='chars'&&net.st=='lobby'){net.st='chars';CS3.open(true)}else if(d.st=='lobby'&&net.st=='chars'){net.st='lobby';CS3.close()}else if(d.st=='lobby'&&net.st=='play'){net.st='lobby';show('pRoom');flash('The host went back to the lobby to change the rules.')}if(net.st=='lobby')lobby()}}catch(e){console.warn('bad state from host',e)}}
 function dropped(m){leave();flash(m,6000)}
 /* the phone as a controller: no arena here, just three big keys and what's going on */
 const held=new Map;
@@ -1936,10 +1943,16 @@ function ctl(d){const s=view,side=s>1,lead=d.seat.find(Boolean)==d.seat[s],over=
   const w=S.win.map(i=>names[i]=='CPU'?rname(i):names[i]);
   $('ctlT').textContent='You’re '+CN[s]+(S.tp?', with '+CN[[0,1,2,3].find(i=>i!=s&&team(S,i)==team(S,s))]:'');
   $('ctlS').textContent=net.st=='chars'?'Pick your robot on the TV: move to browse, Hit to lock in, Dash to change your mind.':net.st=='lobby'?(lead?'Start when everyone has joined.':'Waiting for the first player to start.'):over?(w.length>1&&!(S.tp&&one(S,S.win))?'It’s a draw':w.join(' and ')+(w.length>1?' win!':' wins!')):S.p[s].fz>0?'Frozen!':S.ph=='count'?'Get ready. Watch the TV!':S.sd?'Sudden death!':S.op&CHARGE?'Hold Hit to charge a bigger smash.':'Watch the TV and hit as the ball arrives.';
-  $('ctlName').hidden=!idle;$('ctlCh').hidden=true;{const c=(S.cs||[0,1,2,3])[s];$('ctlCh').textContent='Robot: '+ROB[c].name+(S.chp?' · '+PERKT[c]:'')+'  ▶'}$('ctlGo').hidden=!(lead&&idle);$('ctlLb').hidden=!(lead&&over&&net.st=='play');$('ctlGo').textContent=over&&net.st!='lobby'?'Play again':'Start match'}
+  $('ctlName').hidden=!idle;$('ctlCh').hidden=true;{const c=(S.cs||[0,1,2,3])[s];$('ctlCh').textContent='Robot: '+ROB[c].name+(S.chp?' · '+PERKT[c]:'')+'  ▶'}$('ctlGo').hidden=!(lead&&idle);$('ctlLb').hidden=!(lead&&over&&net.st=='play');$('ctlCfg').hidden=!(lead&&net.st=='lobby');$('ctlGo').textContent=over&&net.st!='lobby'?'Play again':'Start match'}
 $('pname').onchange=e=>{pref.nick=e.target.value;$('nick').value=pref.nick;save();if(net)net.r.presence({name:pref.nick}).catch(()=>{})};
 $('ctlCh').onclick=()=>{if(!net)return;const c=(((S.cs||[0,1,2,3])[view]|0)+1)%4;pref.myc=c;save();S.cs[view]=c;net.r.presence({ch:c}).catch(()=>{});$('ctlCh').textContent='Robot: '+ROB[c].name+(S.chp?' · '+PERKT[c]:'')+'  ▶'};
 $('ctlGo').onclick=()=>{if(net)net.r.presence({go:++net.go}).catch(()=>{})};
+// the first phone in a TV match can change the rules: it opens the same pages as the big screen, and sends each change to it
+function cfg(id){const on=!!id;if(!on&&document.body.classList.contains('cfg'))rlPush();document.body.classList.toggle('cfg',on);if(on){if(net.hrl&&!(performance.now()-(net.rlt||-1e9)<3000)){rlSet(net.hrl);prefUI()}$('rulesP').textContent='Turn these on or off for the match.';for(const b of $('pRules').querySelectorAll('.sw[data-o]'))b.disabled=false;swUp()}
+  for(const p of['pMenu','pRoom','pEnd','pPause','pPow','pSet','pRules','pHow','pSetup','pChar'])$(p).hidden=p!=id;$('panel').hidden=!on;if(on)$('panel').scrollTop=0}
+$('ctlCfg').onclick=e=>{const b=e.target.closest('button');if(b&&net&&net.pad)cfg(b.dataset.p)};
+const rlPush=()=>{if(!net||!net.pad)return;const o=rlOf(),j=JSON.stringify(o);if(j!=net.rls){net.rls=j;net.rlt=performance.now();net.r.presence({rl:o}).catch(()=>{})}};
+setInterval(()=>{if(document.body.classList.contains('cfg'))rlPush()},250);
 $('ctlLb').onclick=()=>{if(net)net.r.presence({lb:net.lb=(net.lb|0)+1}).catch(()=>{})};
 // the phone as a controller: a joystick on the left (up and down for the side players) and Hit on the right.
 // How far the knob is dragged sets how fast the player slides; let go and it springs back to the middle
