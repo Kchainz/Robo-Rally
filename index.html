@@ -323,16 +323,16 @@ main:not(.menu),#pads,#ctl{touch-action:none}
     </div>
     <section id="pPow" hidden>
       <h2>Power-ups</h2>
-      <p>Turn on the ones you want in the match.</p>
-      <button class="sw" data-o="1" role="switch"><span><b>Golden ball</b><br>Drops in partway through and is worth 2 points.</span><i></i></button>
-      <button class="sw" data-o="4" role="switch"><span><b>Wide field</b><br>Your force field grows by about a third for 6 seconds.</span><i></i></button>
-      <button class="sw" data-o="8" role="switch"><span><b>Freeze</b><br>The leading rival is stuck in place for 2 seconds.</span><i></i></button>
-      <button class="sw" data-o="16" role="switch"><span><b>Split ball</b><br>Your ball breaks into more balls, as long as there is room under the ball limit.</span><i></i></button>
+      <p>Pick your power-ups.</p>
+      <button class="sw" data-o="1" role="switch"><span><b>Golden ball</b><br>A late ball worth 2 points.</span><i></i></button>
+      <button class="sw" data-o="4" role="switch"><span><b>Wide field</b><br>A wider force field for 6 seconds.</span><i></i></button>
+      <button class="sw" data-o="8" role="switch"><span><b>Freeze</b><br>Freezes the leader for 2 seconds.</span><i></i></button>
+      <button class="sw" data-o="16" role="switch"><span><b>Split ball</b><br>Your ball splits into more.</span><i></i></button>
       <div id="splBox"><h3>One ball becomes</h3><div class="seg" id="spl"></div></div>
-      <button class="sw" data-o="64" role="switch"><span><b>Speed boost</b><br>You slide 30% faster for 6 seconds.</span><i></i></button>
-      <button class="sw" data-o="128" role="switch"><span><b>Shield</b><br>A shield covers part of your goal for 10 seconds and bounces one ball back out, then it’s gone. The ball passes back through your force field into play.</span><i></i></button>
-      <button class="sw" data-o="256" role="switch"><span><b>Dash</b><br>A capsule you hold: a dot behind your robot shows it’s ready. Tap a direction twice or press your Dash key to quickly zip across (or press a shoulder button on a controller). Using it uses up the dot.</span><i></i></button>
-      <h3>Floating capsules</h3><p>Power-ups come in capsules. Knock your colored ball into a capsule to set it off.</p>
+      <button class="sw" data-o="64" role="switch"><span><b>Speed boost</b><br>Slide faster for 6 seconds.</span><i></i></button>
+      <button class="sw" data-o="128" role="switch"><span><b>Shield</b><br>Blocks one ball at your goal. Lasts 10 seconds.</span><i></i></button>
+      <button class="sw" data-o="256" role="switch"><span><b>Dash</b><br>One quick zip. Double-tap a direction or press Dash.</span><i></i></button>
+      <h3>Floating capsules</h3><p>Hit a capsule with your colored ball to use it.</p>
       <label class="pfq">How often they appear <input type="range" id="pf" min="0" max="4" step="1"><output id="pfN"></output></label>
       <div class="pair"><button class="alt" id="allOn">All on</button><button class="alt" id="allOff">All off</button></div>
       <button class="big" id="powDone">Done</button>
@@ -358,21 +358,21 @@ main:not(.menu),#pads,#ctl{touch-action:none}
       <h2>Choose your robots</h2>
       <p class="hint">Click a robot's arrows to change it, or use your Left and Right keys. Two players can pick the same robot.</p>
       <div id="chars"></div>
-      <button class="sw chpSw" role="switch"><span><b>Character perks</b><br>Each robot has one big strength and one weakness. Turn off so every robot plays exactly the same.</span><i></i></button>
+      <button class="sw chpSw" role="switch"><span><b>Character perks</b><br>Each robot gets one strength and one weakness.</span><i></i></button>
       <button class="big" id="charGo">Start match</button>
       <button class="alt" id="charBack">Back</button>
     </section>
     <section id="pRules" hidden>
       <h2>Rules</h2>
-      <p id="rulesP">Turn these on or off for the match.</p>
-      <button class="sw" data-o="2" role="switch"><span><b>Charged shot</b><br>Keep hit button held to store power, then let go. You slide slower while charging.</span><i></i></button>
-      <button class="sw" data-o="512" role="switch"><span><b>Perfect streak</b><br>Perfect hits in a row make each smash faster, up to x4. After 3 in a row, every further perfect hit sets the ball on fire: 15% faster with 15% more curve. A mistimed smash or a goal let in resets the streak and puts the fire out.</span><i></i></button>
-      <button class="sw" data-o="32" role="switch"><span><b>Sudden death</b><br>A tie goes to one fast ball. Force fields shrink until someone takes the lead.</span><i></i></button>
+      <p id="rulesP">Turn rules on or off.</p>
+      <button class="sw" data-o="2" role="switch"><span><b>Charged shot</b><br>Hold Hit, then let go for a harder smash.</span><i></i></button>
+      <button class="sw" data-o="512" role="switch"><span><b>Perfect streak</b><br>Perfect hits in a row smash faster. After 3, the ball catches fire. A miss resets it.</span><i></i></button>
+      <button class="sw" data-o="32" role="switch"><span><b>Sudden death</b><br>Ties end with one fast ball and shrinking fields.</span><i></i></button>
       <button class="big" id="rulesDone">Done</button>
     </section>
     <section id="pHow" hidden>
       <h2>How to play</h2>
-      <ul><li>Slide your force field to keep balls out of your goal.</li><li>Press hit just as a ball arrives to smash it back. The later you press, the harder it flies.</li><li>Where the ball meets your field aims it: the middle sends it straight, the ends send it to the sides.</li><li>Slide while you smash to curve the ball.</li><li>Get a ball into a rival's goal to score. Most points wins.</li><li><b>Sudden death:</b> if the match ends in a tie, one fast ball decides it while force fields shrink.</li><li><b>Charged shot:</b> hold hit to store power, then let go for a harder smash.</li><li><b>Dash:</b> grab the dash capsule and a dot appears behind your robot. Tap a direction twice or press your Dash key (Right Shift for player 1) to quickly zip across, or press LB / RB on a controller. Each capsule gives one dash.</li><li><b>Perfect streak:</b> perfect hits in a row make each smash faster, up to x4. A mistimed smash or a goal let in resets it.</li><li><b>Fireball:</b> after 3 perfect hits in a row, your next perfect hits set the ball on fire. It flies 15% faster and curves 15% more, until you miss a perfect.</li><li><b>Characters:</b> pick a robot before the match. With perks on, Volt has a wider force field, Rivet smashes harder, Sparky slides faster and Gizmo curves more.</li><li>Charged shot, perfect streak and sudden death can each be switched on or off in Rules. Dash is with the other power-ups.</li></ul>
+      <ul><li><b>Move:</b> slide your field to block balls.</li><li><b>Smash:</b> press Hit as the ball arrives. Later is harder.</li><li><b>Aim:</b> the middle goes straight, the ends go sideways.</li><li><b>Curve:</b> slide while you smash.</li><li><b>Win:</b> score in rivals’ goals. Most points wins.</li><li><b>Charged shot:</b> hold Hit, then let go.</li><li><b>Dash:</b> after grabbing a capsule, double-tap a direction, press your Dash key (Right Shift for player 1) or LB / RB.</li><li><b>Perfect streak:</b> perfect hits speed up your smashes. After 3, the ball catches fire.</li><li><b>Sudden death:</b> a tie goes to one fast ball.</li><li><b>Characters:</b> Volt is wider, Rivet hits harder, Sparky is faster, Gizmo curves more.</li></ul>
       <button class="big" id="howDone">Done</button>
     </section>
     <section id="pSet" hidden>
@@ -547,7 +547,7 @@ const pace=S=>fast(S)*(S.sd?Math.min(24,12+S.sd*.4):Math.min([8.5,20,25][S.ru],(
 function drop(S,gold){if(!S.bag.length)S.bag=[0,1,2,3].sort(()=>Math.random()-.5);
   const b={i:++S.id,x:0,z:0,vx:0,vz:0,l:-1,w:0,d:.6,k:0,f:0,g:gold,e:0,tt:S.el},a=(Math.random()-.5)*.8,v=pace(S)*.4125;
   setV(S.bag.pop(),b,v*Math.cos(a),v*Math.sin(a));S.b.push(b)}
-const SPLT=1.1;
+const SPLT=2;
 function doSplit(S,b,born,ev){b.spt=0;ev.push({k:'splitgo',x:b.x,z:b.z,s:b.l});for(const a of S.spl==2?[Math.random()<.5?-.5:.5]:[-.5,.5])if(S.b.length+born.length<S.mx)born.push({...b,q:null,tr:0,rs:0,k:0,spt:0,i:++S.id,vx:b.vx*Math.cos(a)-b.vz*Math.sin(a),vz:b.vx*Math.sin(a)+b.vz*Math.cos(a),w:0,g:0,e:1})}
 function capFree(S,x,z){const L=S.L;if(!L)return true;if(L.v==2&&L.bm.some(m=>Math.hypot(x-m[0],z-m[1])<BUMP+2))return false;if(L.v==2&&L.mg&&Math.hypot(x-L.mg.x,z-L.mg.z)<1.6)return false;if(L.v==3&&L.cr.some(c=>{const[a,l]=loopAt(c[0]);return c[2]>0&&Math.hypot(x-(L.or?l:a),z-(L.or?-a:l))<CRATE+1.7}))return false;return true}
 function capSpot(S){let x=0,z=0;for(let k=0;k<40;k++){const a=Math.random()*6.283,q=2.4+Math.random()*2.4;x=q*Math.cos(a);z=q*Math.sin(a);if(capFree(S,x,z))break}return[x,z]}
@@ -690,11 +690,11 @@ function step(S,dt,inp,auth,ev){
     else{if(i.d&&p.dh&&p.dc<=0&&S.ph!='over'){p.dh=0;p.ds=DASHT;p.dd=Math.sign(i.d);p.dc=DASHCD;ev.push({k:'dash',s})}
       if(p.ds>0){p.ds-=dt;p.v=p.dd*go*DASHV;p.x+=p.v*dt}
       else{const tv=cl(i.m||0,-1,1)*go*(p.ch>.05?.55:1);// players get quick, snappy starts and stops (full speed in about 0.17 s from a standstill, quick stops, and a full-speed turnaround in about 0.25 s); computer players keep the old, gentler pickup
-        const gq=lvGrip(S,s).map(v=>i.ai?v+(1-v)*.65:v),// computer players get a firmer grip on ice, or they slide past nearly every ball
+        const gq=lvGrip(S,s).map(v=>i.ai?v+(1-v)*.88:v),// computer players get a firmer grip on ice, or they slide past nearly every ball
         ac=(tv*p.v<0?(i.ai?187:360)*gq[2]:Math.abs(tv)<Math.abs(p.v)?(i.ai?187:320)*gq[1]:(i.ai?110:170)*gq[0])*dt;p.v+=cl(tv-p.v,-ac,ac);p.x+=p.v*dt}}
     p.hd=i.abs!=null?cl((i.v||0)/go,-1,1):cl(i.m||0,-1,1);
     {const onB=S.L&&S.L.v==3&&S.L.pa>0&&Math.abs(p.x)<PBW;p.bk=onB?Math.min(BKMAX,(p.bk||0)+BKV*dt):Math.max(0,(p.bk||0)-BKR*dt)}
-    const m=G-half(p)+.35;p.gr=0;if(Math.abs(p.x)>m){p.gr=(i.m||0)*Math.sign(p.x)>.3?1:0;p.x=cl(p.x,-m,m);if(i.abs==null)p.v=0}
+    const m=G-half(p)-.24;/* the end posts stop just short of the corner walls */p.gr=0;if(Math.abs(p.x)>m){p.gr=(i.m||0)*Math.sign(p.x)>.3?1:0;p.x=cl(p.x,-m,m);if(i.abs==null)p.v=0}
     if(ice)continue;
     // a press during the cooldown is kept for a moment and swings as soon as it can
     if(i.h){p.hb=.12;p.bdp=i.bd||0}p.rc=Math.max(0,(p.rc||0)-dt);
@@ -777,12 +777,14 @@ function step(S,dt,inp,auth,ev){
 }
 const LV=[['Easy',.6,5.1,.35,.06],['Normal',.43,3.7,.47,.2],['Hard',.3,2.6,.59,.35],['Hyper',.15,1.3,.84,.55]];
 function cpu(S,s,lv,M,dt){const[,react,err,spd,sm]=LV[lv],p=S.p[s];M.c=(M.c||0)-dt;let hit=0,best=null,bt=9;
-  for(const b of S.b){if(b.d>0||b.out)continue;const vo=velO(s,b);if(vo<=.5)continue;const t=(PL-BR-getO(s,b))/vo;if(t>-.02&&t<bt){bt=t;best=b}}
+  for(const b of S.b){if(b.d>0||b.out)continue;const vo=velO(s,b);if(vo<=.5)continue;const t=(PL+(p.bk||0)-BR-getO(s,b))/vo;if(t>-.02&&t<bt){bt=t;best=b}}
+  // the arenas with things that knock or drag the ball about: the computer looks again at once when its path changes, and more often besides
+  const hz=S.lv>0;if(best){const h=Math.atan2(velL(s,best),velO(s,best));if(hz&&M.bi==best.i&&Math.abs(h-M.h0)>.08)M.c=Math.min(M.c,react*.2);M.h0=h;M.bi=best.i}
   const key=best&&best.i+':'+S.n+':'+best.l+(lv>1?':'+(best.pc|0):'');
   if(best&&M.a!=key){M.a=key;const rv=[0,1,2,3].filter(i=>team(S,i)!=team(S,s)&&!(S.ko&&S.ko[i])),mx=Math.max(...rv.map(i=>S.sc[i])),far=s^1,sd=rv.filter(i=>i!=far),ld=sd.filter(i=>S.sc[i]==mx),pick=lv>2&&ld.length&&Math.random()<.5?ld:sd.length?sd:rv,g=rv.includes(far)&&Math.random()<[.34,.33,.41,.45][lv]?far:pick[Math.random()*pick.length|0];
     M.o=(g>>1)==(s>>1)?{l:(Math.random()-.5)*8,o:-10}:{l:(s<2?(g==3?1:-1):(g==0?1:-1))*10,o:Math.random()<[.1,.1,.1,.15][lv]?3+Math.random()*2:-1-Math.random()*4};M.e=(Math.random()-.5)*[1.2,.9,.5,.2][lv];M.z=Math.random()<[.23,.125,.06,.05][lv]?(Math.random()<.5?-1:1)*(half(p)+.8+Math.random()*2):0;M.t=Math.random()<[.045,.05,.045,.02][lv]?(Math.random()<.5?-1:1):0;M.c=0;M.h=!M.t&&S.op&CHARGE&&lv&&bt>.6&&Math.random()<sm*.45}
-  if(M.c<=0){M.c=react*(.7+Math.random()*.6);
-    if(best&&bt<2.2)M.x=cl(getL(s,best)+velL(s,best)*bt-SG[s]*best.w*Math.hypot(best.vx,best.vz)*velO(s,best)*bt*bt*.12*(lv+1),-G,G)+(Math.random()-.5)*(err*Math.min(1,bt*1.6)+1.3);
+  if(M.c<=0){M.c=react*(.7+Math.random()*.6)*(hz?.65:1);
+    if(best&&bt<2.2)M.x=cl(getL(s,best)+velL(s,best)*bt-SG[s]*best.w*Math.hypot(best.vx,best.vz)*velO(s,best)*bt*bt*.12*(lv+1),-G,G)+(Math.random()-.5)*(err*(hz?.7:1)*Math.min(1,bt*1.6)+(hz?.9:1.3));
     else M.x=p.x*.4;
     if(best&&bt<2.2&&M.o){const a=Math.atan2(M.o.l-M.x,PL-BR-M.o.o);M.x-=cl(along(a,ANGLE,TOUCH)+M.e,-1,1)*half(p);M.x+=M.z}}
   const c=M.h&&best&&bt>.085?1:0;
@@ -1051,7 +1053,7 @@ function makeGfx(){
     const hubM=mat(h,{roughness:.3,metalness:.5});mesh(new T.CylinderGeometry(R*.3,R*.32,1.3,24),hubM,q,0,.45,0,0);mesh(new T.TorusGeometry(R*.72,.12,6,48),m,q,0,.88,0,0).rotation.x=Math.PI/2;
     for(let i=0;i<6;i++){const a=i/6*6.2832;mesh(boltG,axM,q,R*.24*Math.cos(a),1.15,R*.24*Math.sin(a),0)}mesh(new T.CylinderGeometry(R*.12,R*.12,2.2,12),axM,q,0,.6,0,0);
     cogs.push({m:q,w});return q};
-  for(const[x,z,R,N,h,w]of[[19.5,-20,4.2,16,'#f5b81c',.5],[-20,-19.5,4.6,18,'#8f86a8',-.4],[-20,20,4.2,16,'#f5b81c',.5],[20,20,4.4,17,'#8f86a8',-.45],[38,-8,7.6,26,'#8f86a8',.3],[-38,6,7.6,26,'#f5b81c',-.3]])makeCog(x,z,R,N,h,w);
+  for(const[x,z,R,N,h,w]of[[21,-21,3.2,12,'#f5b81c',.5],[-21,-21,3.3,13,'#8f86a8',-.4],[-21,21,3.2,12,'#f5b81c',.5],[21,21,3.3,13,'#8f86a8',-.45],[38,-8,7.6,26,'#8f86a8',.3],[-38,6,7.6,26,'#f5b81c',-.3]])makeCog(x,z,R,N,h,w);
   // small gears meshing with the two big side cogs, and a few more round the edges
   makeCog(38+7.6+2.7,-8+3.5,3.2,11,'#f5b81c',-.3*7.6/3.2,-5.8);makeCog(-38-7.6-2.7,6-3.5,3.2,11,'#8f86a8',.3*7.6/3.2,-5.8);
   makeCog(30,-33,5,18,'#d1543a',.35);makeCog(-31,33,5,18,'#3fb6c8',-.35);makeCog(36.5,-24.8,2.6,9,'#8f86a8',-.35*5/2.6,-5.8);
@@ -1195,7 +1197,9 @@ function makeGfx(){
     const arc=mesh(new T.TorusGeometry(BR+.1,.05,6,30,4.2),new T.MeshBasicMaterial({color:0xffffff}),q,0,BR,0,0);
     const rm=new T.MeshBasicMaterial({color:0xffffff}),r=mesh(new T.TorusGeometry(BR+.16,.12,10,36),rm,q,0,.16,0,0);r.rotation.x=Math.PI/2;
     const hm=new T.MeshBasicMaterial({color:0xffffff,transparent:true,opacity:.32,depthWrite:false}),hl=mesh(new T.CircleGeometry(BR+.5,32),hm,q,0,.05,0,0);hl.rotation.x=-Math.PI/2;
-    return{q,m,rm,hm,sm,shell,arc,id:0}};
+    const lobes=new T.Group();q.add(lobes);lobes.visible=false;const lbm=new T.MeshBasicMaterial({color:0xffffff}),edm=new T.MeshBasicMaterial({color:C('#2a0d33'),side:T.BackSide}),lg=new T.SphereGeometry(BR*.72,20,14),gl=new T.MeshBasicMaterial({color:0xffffff});
+    for(let i=0;i<3;i++){const o=new T.Group();lobes.add(o);mesh(lg,lbm,o,0,0,0,0);mesh(lg,edm,o,0,0,0,0).scale.setScalar(1.16);mesh(new T.SphereGeometry(BR*.17,8,6),gl,o,-.14,BR*.66,-.14,0)}
+    return{q,m,rm,hm,sm,shell,arc,lobes,lbm,id:0}};
   for(let i=0;i<9;i++)pool.push(pearl());
   const gold=lit('#ffb300',.7),spikeG=new T.OctahedronGeometry(BR*1.28,0);
   for(const q of pool){q.star=new T.Group();q.q.add(q.star);for(const a of[0,.785])mesh(spikeG,gold,q.star,0,0,0,0).rotation.y=a;q.star.visible=false}
@@ -1216,10 +1220,13 @@ function makeGfx(){
     const cabin=(x,z,ry,k)=>{const c=new T.Group();c.position.set(x,-7,z);c.rotation.y=ry;c.scale.setScalar(k);snowG.add(c);mesh(new T.BoxGeometry(6,3.2,4.4),wood,c,0,1.6,0);for(let i=0;i<5;i++)mesh(new T.CylinderGeometry(.16,.16,6.2,8),wood2,c,0,.35+i*.65,2.22,0).rotation.z=Math.PI/2;
       for(const sd of[-1,1]){const r=mesh(new T.BoxGeometry(6.8,.35,3.1),roofS,c,0,4.05,sd*1.15);r.rotation.x=sd*.62}mesh(new T.BoxGeometry(.7,1.6,.7),mat('#8d8a99'),c,1.8,4.8,-.6);
       for(const wx of[-1.6,1.6])mesh(new T.PlaneGeometry(1,.9),glow,c,wx,1.9,2.36,0);mesh(new T.BoxGeometry(1,2,.1),wood2,c,0,1,2.25,0)};
-    cabin(-31,-24,.5,1);cabin(33,-27,-.6,.9);
+    cabin(-36.5,-22,.5,1);cabin(33,-27,-.6,.9);
+    // everything that has its place, so trees and boulders only go where there is room
+    const used=[[-36.5,-22,5],[33,-27,5],[-33,14,2],[28,16,2],[-37,-6,2],[22,-32,2],[39,4,2],[-30,24,6.5],[30,22,4.5],[-22,27,2]];for(let z=-30;z<=18;z+=4)used.push([-23.6,z,4]);for(let z=-10;z<=8;z+=3)used.push([31,z,3]);
+    const spot=(d0,dd,r)=>{let x,z;for(let k=0;k<60;k++){const a=Math.random()*6.2832,d=d0+Math.random()*dd;x=Math.cos(a)*d;z=Math.sin(a)*d;if(used.every(u=>Math.hypot(x-u[0],z-u[1])>u[2]+r)){used.push([x,z,r]);return[x,z]}}return null};
     // snowmen with coal eyes, carrot noses and stick arms
     const snw=mat('#f7fbff',{roughness:.8}),coal=mat('#1b1528'),carrot=mat('#ff8a2a');
-    for(const[x,z,ry,k]of[[-25,14,.8,1.1],[26,12,-.9,1],[-37,-6,.3,1.3],[22,-32,-.2,1],[39,4,-1.4,1.2]]){const m=new T.Group();m.position.set(x,-7,z);m.rotation.y=ry;m.scale.setScalar(k);snowG.add(m);
+    for(const[x,z,ry,k]of[[-33,14,.8,1.1],[28,16,-.9,1],[-37,-6,.3,1.3],[22,-32,-.2,1],[39,4,-1.4,1.2]]){const m=new T.Group();m.position.set(x,-7,z);m.rotation.y=ry;m.scale.setScalar(k);snowG.add(m);
       mesh(new T.SphereGeometry(1.2,16,12),snw,m,0,1.1,0);mesh(new T.SphereGeometry(.85,16,12),snw,m,0,2.75,0);mesh(new T.SphereGeometry(.6,16,12),snw,m,0,3.95,0);
       for(const ex of[-.2,.2])mesh(new T.SphereGeometry(.07,8,6),coal,m,ex,4.08,.53,0);const n=mesh(new T.ConeGeometry(.1,.6,8),carrot,m,0,3.95,.8,0);n.rotation.x=Math.PI/2;
       for(const sx of[-1,1]){const a=mesh(new T.CylinderGeometry(.05,.05,1.5,5),wood2,m,sx*1.35,3,0,0);a.rotation.z=sx*1.05}mesh(new T.CylinderGeometry(.42,.42,.6,14),coal,m,0,4.6,0);mesh(new T.CylinderGeometry(.62,.62,.06,14),coal,m,0,4.32,0)}
@@ -1230,8 +1237,8 @@ function makeGfx(){
     {const ig=new T.Group();ig.position.set(30,-7,22);ig.rotation.y=-2.3;snowG.add(ig);const im=mat('#eaf4fb',{roughness:.7});mesh(new T.SphereGeometry(3,24,12,0,6.2832,0,Math.PI/2),im,ig,0,0,0);
       const tu=mesh(new T.CylinderGeometry(1.1,1.1,2,16,1,false,0,Math.PI),im,ig,0,0,3,0);tu.rotation.set(Math.PI/2,0,Math.PI/2);tu.rotation.order='ZXY';mesh(new T.CircleGeometry(.85,16,0,Math.PI),coal,ig,0,0,4.01,0)}
     // boulders with snow caps
-    for(let i=0;i<14;i++){const a=Math.random()*6.2832,d=31+Math.random()*20,x=Math.cos(a)*d,z=Math.sin(a)*d,r=.8+Math.random()*1.6,b=mesh(new T.DodecahedronGeometry(r,0),rock,snowG,x,-7+r*.5,z,0);b.rotation.set(Math.random(),Math.random()*3,0);const c=mesh(new T.SphereGeometry(r*.85,10,6,0,6.2832,0,1.1),cap,snowG,x,-7+r*.75,z,0);c.scale.y=.6}
-    for(let i=0;i<46;i++){const a=Math.random()*6.2832,d=33+Math.random()*26,x=Math.cos(a)*d,z=Math.sin(a)*d,k=.75+Math.random()*.75,t=new T.Group(),kind=i%4;t.position.set(x,-7,z);t.scale.set(k,k*(.85+Math.random()*.4),k);t.rotation.y=Math.random()*6;snowG.add(t);
+    for(let i=0;i<14;i++){const r=.8+Math.random()*1.6,at=spot(31,20,r);if(!at)continue;const[x,z]=at,b=mesh(new T.DodecahedronGeometry(r,0),rock,snowG,x,-7+r*.5,z,0);b.rotation.set(Math.random(),Math.random()*3,0);const c=mesh(new T.SphereGeometry(r*.85,10,6,0,6.2832,0,1.1),cap,snowG,x,-7+r*.75,z,0);c.scale.y=.6}
+    for(let i=0;i<46;i++){const k=.75+Math.random()*.75,at=spot(33,26,1.9*k);if(!at)continue;const[x,z]=at,t=new T.Group(),kind=i%4;t.position.set(x,-7,z);t.scale.set(k,k*(.85+Math.random()*.4),k);t.rotation.y=Math.random()*6;snowG.add(t);
       mesh(new T.CylinderGeometry(.25,.32,1.6,6),bark,t,0,.8,0,0);for(let j=0;j<3;j++){const rr=1.9-j*.5,y=2+j*1.25;mesh(new T.ConeGeometry(rr,2.2,7),pine,t,0,y,0,0);
         if(kind==0)mesh(new T.ConeGeometry(rr*.82,1.45,7),frost,t,0,y+.46,0,0);// buried
         else if(kind==1)mesh(new T.ConeGeometry(rr*.36,.66,7),frost,t,0,y+.82,0,0);// a dusting on each tier
@@ -1460,7 +1467,7 @@ function makeGfx(){
       {const q=at(21,13.5,1);for(let k=0;k<3;k++)ring(q,0,.45+k*.78,0);drum(q,2.2,.4,pa[1]);drum(q,1.4,-1.7,rst)}
       {const q=at(19.5,-4,.3);for(let i=0;i<6;i++)Cy(q,.3,5,[gry,org,rst][i%3],(i%3)*.66-.66,.3+(i>2?.55:0),0,Math.PI/2)}
       // a tin shed: ribbed walls, an open front full of spares and a sloping roof
-      {const q=at(30.5,-9,Math.PI);const tin=mat('#8b8f96',{roughness:.55,metalness:.55,flatShading:true}),tin2=mat('#9a5a3a',{roughness:.8,metalness:.3,flatShading:true}),wd=mat('#6e4a30',{roughness:.9});
+      {const q=at(32,-3.5,Math.PI);const tin=mat('#8b8f96',{roughness:.55,metalness:.55,flatShading:true}),tin2=mat('#9a5a3a',{roughness:.8,metalness:.3,flatShading:true}),wd=mat('#6e4a30',{roughness:.9});
         B(q,.3,4.4,7,tin,-2.6,2.2,0);for(const z of[-3.5,3.5])B(q,5.4,4,.3,tin,0,2,z);for(let i=0;i<10;i++){B(q,.18,4.4,.3,tin2,-2.75,2.2,-3.1+i*.69);if(i<8)for(const z of[-3.67,3.67])B(q,.25,4,.14,tin2,-2.3+i*.66,2,z)}
         B(q,6.6,.25,8,tin2,.2,4.75,0,-.14);for(let i=0;i<11;i++)B(q,6.6,.16,.22,tin,.2,4.92,-3.7+i*.74,-.14);for(const z of[-3.4,3.4])B(q,.3,5.1,.3,wd,2.8,2.55,z);
         B(q,1,.2,4.6,wd,-1.9,1.5,0);B(q,1,.2,4.6,wd,-1.9,2.8,0);for(let i=0;i<7;i++)B(q,.6,.5,.4,[gry,org,pa[1],wht][i%4],-1.9,i<4?1.85:3.15,-1.8+(i%4)*1.2);for(let k=0;k<3;k++)ring(q,1,.45+k*.72,-2);drum(q,.9,2.2,pa[0])}
@@ -1488,14 +1495,14 @@ function makeGfx(){
       car.scale.set(1+(1-sq)*.12,sq,1+(1-sq)*.15);let x=t<2.2?14*(1-ss(t/2.2)):t<7?0:-6.6*ss((t-7)/1.6),y=1.2;if(t>8.6)y=1.2-Math.min(1.1,(t-8.6)*(t-8.6)*9);car.position.set(x,y,0);car.visible=t<10.9;
       if(t>3.6&&t<4.6&&Math.random()<dt*14){const v=car.localToWorld(V.set((Math.random()-.5)*4,1,1));spark(v.x,v.y,v.z,Math.random()<.5?9:8,(Math.random()-.5)*4,1+Math.random()*3,(Math.random()-.5)*4,.4,.7,-6.9)}}
     // the bulldozer drives laps of the yard, pushing a load of dirt
-    {const d=j.dz,rv=rot[view]||0,a=j.t*.085+2.6,x=28*Math.cos(a),z=22*Math.sin(a),dx=-28*Math.sin(a),dz=22*Math.cos(a);d.q.position.set(x,0,z).applyAxisAngle(V2,rv);d.q.position.y=-7;d.q.rotation.y=rv+Math.atan2(-dz,dx);
+    {const d=j.dz,rv=rot[view]||0,a=j.t*.085+2.6,x=26*Math.cos(a),z=22*Math.sin(a),dx=-26*Math.sin(a),dz=22*Math.cos(a);d.q.position.set(x,0,z).applyAxisAngle(V2,rv);d.q.position.y=-7;d.q.rotation.y=rv+Math.atan2(-dz,dx);
       d.b.position.y=.04*Math.sin(j.t*31);d.bd.position.y=.06*Math.sin(j.t*5);d.lo.visible=true;d.lo.scale.set(.8+.08*Math.sin(j.t*3),.55,.95);
       if(Math.random()<dt*7){const v=d.q.localToWorld(V.set(.9,3.3,.45));spark(v.x,v.y,v.z,8,(Math.random()-.5)*.4,1+Math.random(),(Math.random()-.5)*.4,1.3,.7,-6.9,-.6)}
       if(Math.random()<dt*9){const v=d.q.localToWorld(V.set(-2,.3,(Math.random()-.5)*2.4));spark(v.x,v.y,v.z,8,(Math.random()-.5),.5,(Math.random()-.5),.9,.8,-6.9,-.3)}}
     {const f=j.fire.position;j.fl.forEach((m,k)=>{m.scale.set(.85+.2*Math.sin(j.t*13+k*2),.8+.25*Math.sin(j.t*17+k*3)+.12*Math.sin(j.t*29),.85+.2*Math.cos(j.t*11+k));m.position.x=.12*Math.sin(j.t*9+k*2);m.rotation.y=j.t*2+k});
       if(Math.random()<dt*4)spark(f.x+(Math.random()-.5)*.6,-4.2,f.z+(Math.random()-.5)*.6,8,.6+Math.random()*.5,1.4,(Math.random()-.5)*.4,1.8,1.1,-6.9,-.5);if(Math.random()<dt*3)spark(f.x,-4.6,f.z,4,(Math.random()-.5)*1.5,2+Math.random()*2,(Math.random()-.5)*1.5,.8,.35,-6.9,1)
       if(Math.random()<dt*2.5)spark(-39,-.6,-2.7,8,.6+Math.random()*.4,1.1,(Math.random()-.5)*.3,2.2,1.2,-6.9,-.3)}// smoke from the office chimney
-    if(j.tw<0){j.twN-=dt;if(j.twN<=0){j.tw=0;j.tr=rot[view]||0;j.ts=Math.random()<.5?-1:1;j.td=Math.random()<.5?-1:1}}
+    if(j.tw<0){if(j.twN<=0){j.tw=0;j.tr=rot[view]||0;j.ts=Math.random()<.5?-1:1;j.td=Math.random()<.5?-1:1}}
     else{j.tw+=dt/6.5;const u=j.tw,p=V.set(j.ts*(20.6+.4*Math.sin(u*9)),0,j.td*(u-.5)*44-8).applyAxisAngle(V2,j.tr),h=Math.abs(Math.sin(u*21))*(.5+.5*Math.sin(u*37)**2);j.tum.visible=u<1;j.tum.position.set(p.x,-6.25+h*1.3,p.z);j.tum.rotation.set(0,j.tr,0);j.tum.children.forEach(o=>o.rotateOnWorldAxis(LKC.set(1,0,0).applyAxisAngle(V2,j.tr),j.td*dt*9));if(u>=1){j.tw=-1;j.twN=9+Math.random()*12}}}
   // the ice rink's live scenery: a running ski lift with fans riding it, an abominable snowman out for a walk, and cracks that heal and open elsewhere
   let iv=null;
@@ -1534,7 +1541,6 @@ function makeGfx(){
     const SH=[
       [[5,20,150,52,138,70,152,104,128,132,134,160,108,188,116,236,92]],// one crooked line
       [[5,128,132,112,104,118,78,96,52,100,22],[5,128,132,156,144,170,172,200,182,214,214],[5,128,132,104,150,70,152,52,176,24,180]],// a three-way fork
-      [[3.5,128,128,168,96,204,88],[3.5,128,128,146,172,140,214],[3.5,128,128,88,160,62,196],[3.5,128,128,76,112,34,116],[3.5,128,128,108,82,112,40],[3.5,128,128,180,140,220,160],[2,160,103,152,152,114,152,94,118,116,96,160,103],[1.6,190,91,196,146,140,208,76,178,48,114,110,50,190,91]],// a knock with rings round it
       [[4.5,24,74,62,96,100,104,138,128,168,158,196,170,232,204],[2,62,96,70,66],[2,100,104,88,138,94,158],[2,138,128,166,112,176,88],[2,168,158,150,188],[2,196,170,226,156]],// a long split with twigs
       [[6,58,30,132,92,92,118,176,166,144,184,204,232],[2.5,92,118,44,142,34,168]],// a lightning zigzag
       [[4.5,44,186,48,146,68,108,98,80,136,68,174,76,208,100],[2,98,80,92,54,104,38],[2,174,76,196,52]]];// a curved split
@@ -1560,7 +1566,7 @@ function makeGfx(){
       v.arm.forEach((a,i)=>{const sd=i?1:-1;a.rotation.z=beat?.95+.35*Math.sin(u*22+i*Math.PI):stop?roar*2.7:-.6*Math.sin(w+i*Math.PI);a.rotation.x=beat?sd*.35:-sd*(.12+.35*roar)});
       v.head.rotation.z=roar*.45;
       {if(v.gz>0)v.gz-=dt;else{v.dw+=dt;v.dz+=v.dd*.9*dt;if(v.dz>6)v.dd=-1;if(v.dz<-9)v.dd=1;if(Math.random()<dt*.22)v.gz=rnd(3,5)}
-        const graze=v.gz>.5,rd=v.deer;rd.position.set(-28.6,-7,v.dz).applyAxisAngle(V2,rv);rd.rotation.y=rv+(v.dd>0?-Math.PI/2:Math.PI/2);v.neck.rotation.z+=((graze?-1.75+.07*Math.sin(t*7):.05*Math.sin(t*1.3))-v.neck.rotation.z)*Math.min(1,dt*4);
+        const graze=v.gz>.5,rd=v.deer;rd.position.set(31,-7,v.dz).applyAxisAngle(V2,rv);rd.rotation.y=rv+(v.dd>0?-Math.PI/2:Math.PI/2);v.neck.rotation.z+=((graze?-1.75+.07*Math.sin(t*7):.05*Math.sin(t*1.3))-v.neck.rotation.z)*Math.min(1,dt*4);
         const m=v.gz>0?0:1;v.dleg.forEach((l,i)=>l.rotation.z=m*.4*Math.sin(v.dw*4+[0,Math.PI,Math.PI,0][i]))}
       if(!stop&&Math.abs(Math.cos(w))>.97&&Math.random()<.35)spark(p.x+rnd(-.5,.5),-6.8,p.z+rnd(-.5,.5),-1,rnd(-1,1),rnd(.6,1.6),rnd(-1,1),.6,.7,-6.9,6)}}
   // the airport: parked and departing airliners, a terminal, a control tower, baggage tugs and ground crew. It turns with each player's camera
@@ -1580,7 +1586,7 @@ function makeGfx(){
         for(let k=0;k<11;k++)B(b,.08,.42,.42,gl,sx*1.69,.35,-4.8+k*.95);B(b,.1,.28,12,stripe,sx*1.69,-.25,.2)}
       const fin=B(b,.24,3.8,2.4,stripe,0,2.8,9.6);fin.rotation.x=.45;B(b,2.3,.55,1,gl,0,.75,-7.6).rotation.x=.45;
       const gear=G(q);for(const[x,z]of[[0,-6],[-1.3,1.4],[1.3,1.4]]){B(gear,.18,1.5,.18,gy,x,-2.2,z);for(const o of[-.22,.22]){const w=Cy(gear,.48,.48,.3,dk,x+o,-2.85,z,12);w.rotation.z=Math.PI/2}}bake(b);bake(gear);q.gear=gear;return q};
-    const parked=liner(g,bl);parked.position.set(-29.6,-3.6,4);
+    const parked=liner(g,bl);parked.position.set(-30.4,-3.6,4);
     ap.jet=liner(g,rd);ap.jet.scale.setScalar(.6);ap.jt=8;
     // the terminal along the far side: a glass front, a flat roof and a departures board
     const tm2=G(g);B(tm2,7,6.6,42,conc,37,-3.7,-4);B(tm2,7.8,.5,42.6,dk,36.8,-.15,-4);for(let k=0;k<17;k++){B(tm2,.14,3.6,2,gl,33.45,-4,-23.5+k*2.45);B(tm2,.18,.5,2,win,33.45,-1.6,-23.5+k*2.45)}
@@ -1605,7 +1611,7 @@ function makeGfx(){
     {const h=G(g);Cy(h,.1,.14,5,gy,-22.6,-4.5,-15,8);const so=Cy(h,.42,.14,2,or,-21.6,-2.2,-15,10);so.rotation.z=Math.PI/2-.25;bake(h)}
     {const paint=()=>{const c=document.createElement('canvas');c.width=256;c.height=160;const x=c.getContext('2d');for(let k=0;k<22;k++){const px=128+(Math.random()-.5)*150,py=84+(Math.random()-.5)*52,r=22+Math.random()*30*(1-Math.abs(px-128)/130),gr=x.createRadialGradient(px,py-r*.3,0,px,py,r);gr.addColorStop(0,'rgba(255,255,255,.9)');gr.addColorStop(.6,'rgba(236,238,246,.55)');gr.addColorStop(1,'rgba(220,224,240,0)');x.fillStyle=gr;x.beginPath();x.arc(px,py,r,0,7);x.fill()}const tx=new T.CanvasTexture(c);tx.encoding=T.sRGBEncoding;return tx},tex=[paint(),paint(),paint(),paint()];
       ap.cm=new T.Color(1,1,1);ap.co=.6;ap.clouds=[];
-      for(let i=0;i<18;i++){const tx=tex[i%4],m=new T.SpriteMaterial({map:tx,transparent:true,opacity:0,depthWrite:false,fog:false}),sm=new T.MeshBasicMaterial({map:tx,color:0x000000,transparent:true,opacity:0,depthWrite:false}),a=i/18*6.2832+Math.random()*.3,d=23+(i%3)*8+Math.random()*5,w=8+Math.random()*6,q=new T.Sprite(m);q.scale.set(w,w*.62,1);g.add(q);const sh=mesh(new T.PlaneGeometry(w,w*.62),sm,g,0,-6.9,0,0);sh.rotation.x=-Math.PI/2;
+      for(let i=0;i<18;i++){const tx=tex[i%4],m=new T.SpriteMaterial({map:tx,transparent:true,opacity:0,depthWrite:false,fog:false}),sm=new T.MeshBasicMaterial({map:tx,color:0x000000,transparent:true,opacity:0,depthWrite:false}),a=i/18*6.2832+Math.random()*.3,d=23+(i%3)*8+Math.random()*5,w=7+Math.random()*4,q=new T.Sprite(m);q.scale.set(w,w*.62,1);g.add(q);const sh=mesh(new T.PlaneGeometry(w,w*.62),sm,g,0,-6.9,0,0);sh.rotation.x=-Math.PI/2;
         ap.clouds.push({q,sh,m,sm,y:9+Math.random()*2,x:Math.cos(a)*d,z:Math.sin(a)*d,vx:.25+Math.random()*.35,vz:.4+Math.random()*.6})}}
     ap.pools=[];const masts=G(g),poolM=new T.MeshBasicMaterial({color:C('#ffe2a0'),transparent:true,opacity:0,depthWrite:false,blending:T.AdditiveBlending});
     for(const[x,z]of[[-22.6,15],[21.4,-18],[32.6,17],[-21.6,-19]]){const q=G(masts,x,-7,z);Cy(q,.14,.22,8,gy,0,4,0,8);B(q,1.6,.35,.5,dk,0,8.1,0);for(const dx of[-.5,.5])Sp(q,.2,lit('#fff2c8',1.8),dx,8,.25);const o=mesh(new T.CircleGeometry(3.6,28),poolM,g,x+(x<0?1.4:-1.4),-6.93,z,0);o.rotation.x=-Math.PI/2;ap.pools.push(o)}
@@ -1617,7 +1623,7 @@ function makeGfx(){
       ap.rotor=G(h,0,3.05,0);for(let k=0;k<2;k++)B(ap.rotor,7,.06,.3,dk,0,0,0).rotation.y=k*Math.PI/2;const disc=mesh(new T.CircleGeometry(3.5,28),new T.MeshBasicMaterial({color:C('#d8d8e8'),transparent:true,opacity:0,depthWrite:false,side:T.DoubleSide}),ap.rotor,0,.02,0,0);disc.rotation.x=-Math.PI/2;ap.disc=disc;
       ap.trot=G(h,-4.2,2.2,.14);B(ap.trot,1.3,.12,.04,wh,0,0,0);B(ap.trot,.12,1.3,.04,wh,0,0,0);ap.hl=Sp(h,.14,lit('#ff3b2f',2),-4.3,2.85,0);ap.ht=4}
     // a belt loader at the parked jet's hold, with two handlers slinging bags onto it
-    {const BL=ap.bl=G(g,-1.6,0,0),q=G(BL),Z=-1.5,x0=-20.9,y0=-5.5,x1=-26.1,y1=-3.55,len=Math.hypot(x1-x0,y1-y0),sl=Math.atan2(y1-y0,x1-x0)-Math.PI;
+    {const BL=ap.bl=G(g,-2.4,0,0),q=G(BL),Z=-1.5,x0=-20.9,y0=-5.5,x1=-26.1,y1=-3.55,len=Math.hypot(x1-x0,y1-y0),sl=Math.atan2(y1-y0,x1-x0)-Math.PI;
       B(q,3.2,.75,1.9,yl,-22.7,-6.35,Z);B(q,.9,.9,1.9,yl,-20.9,-5.9,Z);B(q,.94,.4,1.94,gl,-20.9,-5.7,Z);for(const x of[-23.9,-21.4])for(const z of[-1,1]){const w=Cy(q,.5,.5,.34,dk,x,-6.5,Z+z,12);w.rotation.x=Math.PI/2}
       const belt=B(q,len,.16,1.2,dk,(x0+x1)/2,(y0+y1)/2,Z);belt.rotation.z=sl;for(const z of[-.68,.68]){const r=B(q,len,.3,.1,gy,(x0+x1)/2,(y0+y1)/2+.06,Z+z);r.rotation.z=sl}for(const x of[-22.4,-24]){const u=(x-x0)/(x1-x0),top=y0+(y1-y0)*u;B(q,.22,top+6.2,.22,gy,x,(top-6.2)/2,Z)}
       B(q,.2,1.3,1.5,dk,-26.28,-3.5,Z);// the open hold door
@@ -1638,7 +1644,7 @@ function makeGfx(){
     ap.cars=[0,1,2,3].map(k=>{const q=G(g),b=G(q);if(!k){B(b,2.4,.8,1.6,yl,0,.8,0);B(b,1,.9,1.5,yl,.6,1.6,0);B(b,1.04,.45,1.54,gl,.6,1.75,0);B(b,.3,.5,.3,dk,-.5,1.45,0);Sp(b,.36,wh,-.45,2,0);B(b,.4,.12,.5,dk,-.15,2.05,0)}else{B(b,2.2,.2,1.6,gy,0,.62,0);for(const x of[-1,1])for(const z of[-.72,.72])B(b,.1,1,.1,gy,x,1.2,z);for(let i=0;i<5;i++)B(b,i<3?.66:.9,.5,1.1-(i%2)*.3,bags[(i+k)%5],i<3?-.72+i*.72:-.45+(i-3)*.95,i<3?.98:1.5,0)}
       for(const x of[-.75,.75])for(const z of[-.85,.85]){const w=Cy(b,.38,.38,.28,dk,x,.38,z,10);w.rotation.x=Math.PI/2}bake(b);return q});
     // ground crew waving an aircraft in
-    ap.crew=[[21.6,-12,-Math.PI/2],[-21.8,-6,Math.PI/2]].map(([x,z,ry])=>{const q=G(g,x,-7,z),b=G(q);q.rotation.y=ry;B(b,.3,1,.3,dk,-.22,.5,0);B(b,.3,1,.3,dk,.22,.5,0);B(b,.95,1.1,.55,or,0,1.55,0);B(b,.97,.16,.57,wh,0,1.5,0);Sp(b,.42,wh,0,2.5,0);B(b,.5,.18,.1,dk,0,2.52,.38);for(const x of[-.3,.3]){const e=Sp(b,.14,yl,x*1.4,2.5,0)}bake(b);
+    ap.crew=[[23,-12,-Math.PI/2],[-23,-6,Math.PI/2]].map(([x,z,ry])=>{const q=G(g,x,-7,z),b=G(q);q.rotation.y=ry;B(b,.3,1,.3,dk,-.22,.5,0);B(b,.3,1,.3,dk,.22,.5,0);B(b,.95,1.1,.55,or,0,1.55,0);B(b,.97,.16,.57,wh,0,1.5,0);Sp(b,.42,wh,0,2.5,0);B(b,.5,.18,.1,dk,0,2.52,.38);for(const x of[-.3,.3]){const e=Sp(b,.14,yl,x*1.4,2.5,0)}bake(b);
       q.arm=[-1,1].map(sd=>{const a=G(q,sd*.6,1.95,0);B(a,.2,.9,.2,or,0,-.4,0);B(a,.14,.8,.14,lit('#ff3b2f',1.6),0,-1.2,0);return a});q.scale.setScalar(1.25);return q})}
   function apDraw(dt){if(!ap||paused)return;const a=ap,rv=rot[view]||0;a.t+=dt;const t=a.t;a.g.rotation.y=rv;
     // the public-address chime as the match gets under way
@@ -1646,7 +1652,7 @@ function makeGfx(){
     // clouds drift across, and wrap round once they've left the airfield
     for(const c of a.clouds){c.x+=c.vx*dt;c.z+=c.vz*dt;if(c.x>42)c.x=-42;if(c.z>36)c.z=-36;c.q.position.set(c.x,c.y,c.z);c.sh.position.set(c.x+1.5,-6.9,c.z+1);
       // thin out over the arena so the balls stay clear, and fade at the edges of the map so wrapping never pops
-      const near=cl((Math.max(Math.abs(c.x),Math.abs(c.z))-18)/7,0,1),edge=cl(Math.min(42-Math.abs(c.x),36-Math.abs(c.z))/5,0,1);c.m.color.copy(a.cm);c.m.opacity=a.co*near*edge;c.sm.opacity=.2*(.25+.75*near)*edge}
+      a.g.localToWorld(V.copy(c.q.position)).project(cam);const near=cl((Math.abs(V.x)-.9)/.18,0,1)*cl((Math.max(Math.abs(c.x),Math.abs(c.z))-18)/7,0,1),edge=cl(Math.min(42-Math.abs(c.x),36-Math.abs(c.z))/5,0,1);c.m.color.copy(a.cm);c.m.opacity=a.co*near*edge;c.sm.opacity=.16*near*edge}
     // the helicopter: rest, spool up, lift, one circuit of the field, settle back on the pad
     {a.ht+=dt;const T0=a.ht%34,ss=u=>{u=cl(u,0,1);return u*u*(3-2*u)},h=a.heli,spin=ss((T0-3)/3)*(1-ss((T0-31)/3)),lift=ss((T0-6)/4)*(1-ss((T0-26.5)/4.5)),u=ss((T0-9.5)/17.5),R0=Math.hypot(27,7.5),a0=Math.atan2(7.5,27),an=a0+u*6.2832,far=R0-(R0-23)*Math.min(1,1.6*Math.sin(u*Math.PI));
       h.position.set(far*Math.cos(an),-6.8+13*lift+.15*Math.sin(t*2.3)*lift,far*Math.sin(an));h.rotation.y=-an-Math.PI/2;h.rotation.z=-.16*Math.sin(u*Math.PI)*lift;a.rotor.rotation.y+=dt*(1.5+30*spin);a.trot.rotation.z+=dt*(2+40*spin);a.disc.material.opacity=.22*spin;a.hl.visible=t%1<.5;
@@ -1667,7 +1673,7 @@ function makeGfx(){
     // the gulls: pecking on the ground until the jet rolls, then up in a wheeling burst before settling again
     {if(a.jt%24<.6&&a.bt<0)a.bt=0;if(a.bt>=0){a.bt+=dt;if(a.bt>11)a.bt=-1}const ss=u=>{u=cl(u,0,1);return u*u*(3-2*u)};
       for(let i=0;i<a.birds.length;i++){const b=a.birds[i];if(i>=a.fly){// the V, wheeling round above the crowd
-        const k=i-a.fly-4,an=t*.16-Math.abs(k)*.062,r=24+k*.8+.3*Math.sin(t*1.3+i);b.q.position.set(r*Math.cos(an),4.6+.35*Math.sin(t*2+i),r*Math.sin(an));b.q.rotation.set(0,-an-Math.PI/2,0);const flap=.7*Math.sin(t*9+i*.8);b.wing[0].rotation.x=-flap;b.wing[1].rotation.x=flap;b.q.scale.setScalar(.95);b.q.updateMatrixWorld(true);a.bm[0].setMatrixAt(i,b.q.matrixWorld);a.bm[1].setMatrixAt(i,b.q.matrixWorld);b.wing.forEach((w,n)=>a.bm[2].setMatrixAt(i*2+n,w.children[0].matrixWorld));continue}
+        const k=i-a.fly-4,an=t*.55-Math.abs(k)*.3,r=4.6+k*.3+.2*Math.sin(t*1.3+i);b.q.position.set(-28.5+r*Math.cos(an),4.6+.35*Math.sin(t*2+i),-11+r*Math.sin(an));b.q.rotation.set(0,-an-Math.PI/2,0);const flap=.7*Math.sin(t*9+i*.8);b.wing[0].rotation.x=-flap;b.wing[1].rotation.x=flap;b.q.scale.setScalar(.95);b.q.updateMatrixWorld(true);a.bm[0].setMatrixAt(i,b.q.matrixWorld);a.bm[1].setMatrixAt(i,b.q.matrixWorld);b.wing.forEach((w,n)=>a.bm[2].setMatrixAt(i*2+n,w.children[0].matrixWorld));continue}
         const f=a.bt<0?0:ss(a.bt/1.3)*(1-ss((a.bt-7.5)/3.2)),an=b.ph+Math.max(0,a.bt)*b.sp*b.dir,x=b.x+(Math.cos(an)*b.r-2)*f,z=b.z+Math.sin(an)*b.r*1.3*f,peck=f?0:Math.max(0,Math.sin(t*2.4*b.sp+b.ph*3));
         b.q.position.set(x,-6.6+b.h*f+(f>.02?.4*Math.sin(t*3+b.ph):0),z);b.q.rotation.y=f>.02?-an-b.dir*Math.PI/2:b.ry+.5*Math.sin(t*.4+b.ph);b.q.rotation.z=-peck*.5;const flap=f>.02?.95*Math.sin(t*15*b.sp+b.ph):-.12;b.wing[0].rotation.x=-flap;b.wing[1].rotation.x=flap;b.q.scale.setScalar(1.05);b.q.updateMatrixWorld(true);a.bm[0].setMatrixAt(i,b.q.matrixWorld);a.bm[1].setMatrixAt(i,b.q.matrixWorld);b.wing.forEach((w,k)=>a.bm[2].setMatrixAt(i*2+k,w.children[0].matrixWorld))}
       for(const m of a.bm)m.instanceMatrix.needsUpdate=true}
@@ -1717,11 +1723,11 @@ function makeGfx(){
     if(v==3){const bd=mat('#e8e4f0',{roughness:.4}),dk=mat('#2a2438');mesh(new T.BoxGeometry(1.2,.4,1.2),bd,g,0,0,0);P.r=[];for(const x of[-1,1])for(const z of[-1,1]){mesh(new T.BoxGeometry(.9,.08,.08),dk,g,x*.55,.1,z*.55).rotation.y=x*z>0?-.785:.785;const r=mesh(new T.CylinderGeometry(.42,.42,.03,16),new T.MeshBasicMaterial({color:C('#cfd6e6'),transparent:true,opacity:.45}),g,x*.95,.22,z*.95,0);P.r.push(r)}
       mesh(new T.BoxGeometry(.06,.9,.06),dk,g,0,-.6,0);mesh(new T.BoxGeometry(1,.8,1),mat('#b07a3c',{roughness:.8}),g,0,-1.4,0);P.lamp=mesh(new T.SphereGeometry(.1,8,6),lit('#3bff7a',1.5),g,.62,0,0,0);g.scale.setScalar(1.8)}}
   function critDraw(dt){const c=lvP.crit;if(!c)return;const g=c.g,P=c.parts;
-    if(c.t<0){c.next-=dt;if(c.next<=0&&mode!='demo'){c.t=0;c.rv=rot[view]||0;c.side=Math.random()<.5?1:-1;c.dir=Math.random()<.5?1:-1;c.dur=c.v==2?7:c.v==3?8:11}else{g.visible=false;return}}
+    if(c.t<0){c.next-=dt;if(c.next<=0&&mode!='demo'&&c.v!=3){c.t=0;c.rv=rot[view]||0;c.side=c.v==1?-1:Math.random()<.5?1:-1;c.dir=Math.random()<.5?1:-1;c.dur=c.v==2?7:c.v==3?8:11}else{g.visible=false;return}}
     c.t+=dt;const u=c.t/c.dur;if(u>=1){c.t=-1;c.next=16+Math.random()*16;g.visible=false;return}
     let k=u;if(c.v==2){k=u<.28?u:u<.37?.28:u<.6?u-.09:u<.69?.51:u-.18;k/=.82}
     // along one side of the screen, beside the arena, where the camera can see the ground
-    const lz=c.dir*(k-.5)*24-4,pw=V.set(c.side*(c.v==3?21:c.v==1?21.3:23.5),0,lz).applyAxisAngle(V2,c.rv),tw=LKC.set(0,0,c.dir).applyAxisAngle(V2,c.rv);
+    const lz=c.dir*(k-.5)*24-4,pw=V.set(c.side*(c.v==3?21:c.v==1?20.4:23.9),0,lz).applyAxisAngle(V2,c.rv),tw=LKC.set(0,0,c.dir).applyAxisAngle(V2,c.rv);
     g.visible=true;g.position.set(pw.x,c.v==3?-1.2+.25*Math.sin(c.t*2):-7,pw.z);g.rotation.set(0,Math.atan2(-tw.z,tw.x),0);const t=c.t;
     if(c.v==0)P.lamp.material.emissiveIntensity=Math.sin(t*10)>0?2:.2;
     if(c.v==1){P.bd.rotation.x=Math.sin(t*7)*.18;g.position.y+=Math.abs(Math.sin(t*7))*.12;P.f.forEach((f,i)=>f.position.x=.15+Math.sin(t*7+i*Math.PI)*.18);P.w.forEach((w,i)=>w.rotation.x=(i?1:-1)*(.35+.25*Math.abs(Math.sin(t*7))))}
@@ -1854,6 +1860,19 @@ function makeGfx(){
     if(ap){ap.cm.copy(tri(AIR[9],AIR[10],AIR[11]));ap.co=.5+.1*set-.18*night}
     if(ap)for(const q of ap.pools)q.material.opacity=.05+.38*Math.max(set*.5,night);}
   const AIR=['#fff6e6','#ffac98','#8aa0e8','#dbeaff','#ffbcda','#6a6ab8','#9cc4e8','#e896b8','#141a38','#ffffff','#ffa8c8','#4a4a78'].map(C);
+  // the ice rink: night falls as the match goes on and the northern lights come out, round the edges of the screen
+  let polarK=0;const aur=(()=>{const paint=(hues,seed)=>{const c=document.createElement('canvas');c.width=1024;c.height=512;const x=c.getContext('2d');
+      hues.forEach(([rgb,base,amp,tall,f],n)=>{for(let i=0;i<1024;i+=3){const a=i/1024*6.2832,y=base+amp*Math.sin(a*f+seed+n)+amp*.5*Math.sin(a*(f*2+1)+n*2),h=tall*(.55+.45*Math.sin(a*(7+n*2)+seed*3)**2)*(.8+.2*Math.random()),g=x.createLinearGradient(0,y-h,0,y+14);
+        g.addColorStop(0,'rgba('+rgb+',0)');g.addColorStop(.75,'rgba('+rgb+',.55)');g.addColorStop(.93,'rgba('+rgb+',.95)');g.addColorStop(1,'rgba('+rgb+',0)');x.fillStyle=g;x.fillRect(i,y-h,4,h+14)}});return c.toDataURL()};
+    return[paint([['60,255,160',190,60,170,2],['150,90,255',400,45,190,1]],1),paint([['40,220,255',120,45,120,3],['70,255,140',320,70,200,2],['200,80,220',470,30,130,3]],4)].map(u=>{const d=document.createElement('div');d.style.cssText='position:absolute;inset:0;pointer-events:none;opacity:0;mix-blend-mode:screen;background:url('+u+') repeat-x;background-size:110% 100%';
+      d.style.webkitMaskImage=d.style.maskImage='radial-gradient(60% 72% at 50% 55%,transparent 60%,rgba(0,0,0,.7) 78%,#000 94%)';rn.domElement.after(d);return d})})();
+  const NIGHT=['#8fa6e8','#4a5ca8','#141c40','#3fe0a8'].map(C);
+  // the snow field stops glowing white, so the colors in the sky show on it
+  const snowM=n=>{const m=snowG.children[0].material;m.emissiveIntensity=.45*(1-.92*n);m.color.setRGB(1-.62*n,1-.55*n,1-.36*n)};
+  function iceSky(dt){const on=lvOn==1&&mode!='demo';if(!on){if(polarK){polarK=0;for(const d of aur)d.style.opacity=0;snowM(0)}return}
+    const d=S.ph=='count'?0:S.ph=='over'?.9:progLin(S);polarK+=(d-polarK)*Math.min(1,dt*(Math.abs(d-polarK)>.3?8:.5))||1e-6;const x=cl((polarK-.12)/.55,0,1),n=x*x*(3-2*x),w=.5+.5*Math.sin(tm*.23);
+    sun.color.lerp(NIGHT[0],n*.8);sun.intensity*=1-.42*n;hemi.color.lerp(NIGHT[1].clone().lerp(NIGHT[3],w*.45),n*.85);hemi.intensity=.8-.16*n;sc.background.lerp(NIGHT[2],n);sc.fog.color.copy(sc.background);snowM(n);
+    aur.forEach((el,i)=>{el.style.opacity=n*(i?.65+.25*Math.sin(tm*.7):.85+.15*Math.sin(tm*.45+2));el.style.backgroundPosition=(i?-tm*1.7:tm*2.6)%110+'% '+Math.sin(tm*.3+i*2)*6+'px'})}
   function paChime(){if(mode=='demo')return;[[784,0],[659,.4],[523,.8]].forEach(([f,at])=>{tone(f,1.3,'sine',.13,f,at);tone(f*2,.7,'sine',.035,f*2,at)})}
   function place(){const el=$('stage'),w=el.clientWidth,h=el.clientHeight;if(!w||!h)return;rn.setSize(w,h,false);cam.aspect=w/h;
     // a phone held sideways: look a little more from above and keep your own goal zone in view
@@ -1983,6 +2002,7 @@ function makeGfx(){
       if(q.id!=b.i){q.id=b.i;q.q.position.set(b.x,0,b.z)}
       const f=Math.min(1,dt*(mode=='client'?28:200));q.q.position.x+=(b.x-q.q.position.x)*f;q.q.position.z+=(b.z-q.q.position.z)*f;
       const up=cl(1-(b.d||0)/.6,0,1);q.q.scale.setScalar((.25+.75*up)*ballF);q.m.position.y=BR+.1+Math.sin(up*Math.PI)*1.6;const c=b.l<0?CW:CC[b.l];q.star.visible=!!b.g;q.shell.visible=q.arc.visible=!b.g;if(b.g){q.star.scale.setScalar(1.15+.06*Math.sin(tm*8));q.star.position.y=q.m.position.y;q.star.rotation.y=tm*3}const sp=b.spt>0?b.spt/SPLT:0,fc=sp?(Math.sin(tm*(10+40*(1-sp)))>0?CSPL:CSPL2):b.fi?(Math.sin(tm*30+b.i)>0?CFIRE:CFIRE2):c;q.rm.color.copy(fc);q.hm.color.copy(fc);q.sm.color.copy(fc);q.shell.scale.setScalar(sp?1.25+.45*(1-sp)+.12*Math.sin(tm*40):1+.09*Math.sin(tm*17+b.i*2));if(sp){q.q.position.x+=Math.sin(tm*55)*.05*(1-sp);q.q.position.z+=Math.cos(tm*47)*.05*(1-sp)}q.arc.rotation.set(tm*5+b.i,tm*3.3,0);q.shell.position.y=q.arc.position.y=q.m.position.y;
+      q.lobes.visible=!!sp;q.m.visible=!sp;if(sp){const n=S.spl==2?2:3,d=BR*(.66+(sp<.12?(.12-sp)*5:0)),k=1.32;q.lobes.position.y=q.m.position.y;q.lobes.rotation.y=tm*2.2;q.lbm.color.copy(fc);q.shell.visible=q.arc.visible=false;q.lobes.children.forEach((o,i)=>{o.visible=i<n;const an=i/n*6.2832;o.position.set(d*Math.cos(an),0,d*Math.sin(an));o.scale.setScalar(k*(n==2?1:.9))})}
       // fireball: flame puffs that rise and swell, and hot sparks streaming off behind it
       if(b.fi&&!paused){const px=q.q.position.x,pz=q.q.position.z,y=q.m.position.y;spark(px,y,pz,4,0,0,0,.07,2.1,y,0);for(let i=0;i<5;i++)spark(px+(Math.random()-.5)*.9,y+(Math.random()-.2)*.7,pz+(Math.random()-.5)*.9,Math.random()<.6?5:4,-b.vx*.05+(Math.random()-.5)*1.6,2+Math.random()*3,-b.vz*.05+(Math.random()-.5)*1.6,.32+Math.random()*.28,.8+Math.random()*.7,.1,-3);for(let i=0;i<2;i++)spark(px,y,pz,4,-b.vx*.12+(Math.random()-.5)*5,2+Math.random()*4,-b.vz*.12+(Math.random()-.5)*5,.4,.25)}
       if((b.f||Math.abs(b.w)>.022)&&!paused)spark(q.q.position.x,.6,q.q.position.z,b.l,0,0,0,b.f?.34:.24,b.f>1?3.1:b.f?2.2:1.4)}
@@ -1998,7 +2018,7 @@ function makeGfx(){
     for(const c of crates){c.t=(c.t+dt*2.6/64)%1;const v=c.t*64-32;c.r=='x'?c.m.position.x=v:c.m.position.z=v*c.r}for(const c of cogs)c.m.rotation.y+=dt*c.w;
     {const want=0;heat+=(want-heat)*Math.min(1,dt*.8);const h=heat*.85,pulse=heat>.6?.06*heat*Math.sin(tm*3):0;
       sun.color.copy(LC.sun0).lerp(LC.sun1,h);sun.intensity=1.05+.25*heat+pulse;hemi.color.copy(LC.sky0).lerp(LC.sky1,h*.7);hemi.groundColor.copy(LC.gr0).lerp(LC.gr1,h);sc.background.copy(LC.bg0).lerp(LC.bg1,h);sc.fog.color.copy(sc.background)}
-    airDay(dt);
+    airDay(dt);iceSky(dt);
     for(const c of cranes){c.cr.getWorldPosition(c.cp);const dc=Math.min(cam.position.distanceTo(c.cp),cam.position.distanceTo(c.top),Math.hypot(cam.position.x-c.top.x,cam.position.z-c.top.z)+2),o=cl((dc-7)/9,0,1);for(const m of c.mats){m.opacity=o;m.depthWrite=o>.98}const u=Math.sin(tm*.22+c.ph);c.arm.rotation.y=c.a0+.55*u;c.hang.rotation.z=.18*Math.cos(tm*.22+c.ph)+.04*Math.sin(tm*1.9);c.hang.rotation.x=.06*Math.sin(tm*1.3+c.ph)}
     if(!lowQ){const w=welder,t=tm*.5;w.tw.rotation.y=-.9+.35*Math.sin(t);w.s1.rotation.z=-.55+.15*Math.sin(t*1.3);w.s2.rotation.z=-1.6+.2*Math.sin(t*1.7);
       w.on=Math.sin(tm*1.1)>-.3?1:0;w.gm.visible=!!w.on;if(w.on){w.glow.opacity=.5+.5*Math.random();w.gm.scale.setScalar(.7+Math.random()*.8);w.tip.getWorldPosition(w.v);
@@ -2395,7 +2415,7 @@ const rlSet=o=>{if(!o||typeof o!='object')return;for(const k in RK){const v=Numb
 function prefUI(){SEGS.forEach(f=>f());lvlUp();swUp();mateUp();endUp();pfUp();setupN()}
 const CAPS=1|4|8|16|64|128|256;$('allOn').onclick=()=>{pref.op|=CAPS;swUp();live()};$('allOff').onclick=()=>{pref.op&=~CAPS;swUp();live()};swUp();
 $('powBtn').onclick=()=>show('pPow');$('setBtn').onclick=$('setBtn2').onclick=()=>show('pSet');$('setupBtn').onclick=()=>show('pSetup');$('setDone').onclick=$('rulesDone').onclick=$('howDone').onclick=$('setupDone').onclick=()=>net&&net.pad?cfg(null):show(net?'pRoom':mode=='local'&&paused?'pPause':'pMenu');// in an online or TV lobby only the host changes the rules; everyone else sees the host's choices
-$('rulesBtn').onclick=$('rulesBtn2').onclick=$('rulesBtn3').onclick=()=>{const ro=mode=='client';$('rulesP').textContent=ro?'The host picks the rules for this match.':'Turn these on or off for the match.';for(const b of $('pRules').querySelectorAll('.sw[data-o]')){b.disabled=ro;b.setAttribute('aria-checked',!!((ro?S.op:pref.op)&b.dataset.o))}show('pRules')};$('howBtn').onclick=$('howBtn2').onclick=$('howBtn3').onclick=()=>show('pHow');
+$('rulesBtn').onclick=$('rulesBtn2').onclick=$('rulesBtn3').onclick=()=>{const ro=mode=='client';$('rulesP').textContent=ro?'The host picks the rules for this match.':'Turn rules on or off.';for(const b of $('pRules').querySelectorAll('.sw[data-o]')){b.disabled=ro;b.setAttribute('aria-checked',!!((ro?S.op:pref.op)&b.dataset.o))}show('pRules')};$('howBtn').onclick=$('howBtn2').onclick=$('howBtn3').onclick=()=>show('pHow');
 // graphics: High has everything; Low drops shadows, renders at normal resolution and hides the factory extras
 seg('gq',['High','Low'],()=>pref.gq?1:0,i=>{pref.gq=i;gfx&&gfx.quality(i);gqMsg()});const gqMsg=()=>$('gqMsg').textContent=pref.gq?'Low: no shadows, lower resolution, and no cranes, drones or welder. Best for older laptops and phones.':'High: shadows, full detail and the whole living factory.';gqMsg();gfx&&gfx.quality(pref.gq|0);$('powDone').onclick=()=>net&&net.pad?cfg(null):show(net?'pRoom':'pMenu');
 const endUp=()=>{const L=pref.end==3;$('ptsBox').hidden=pref.end==0||L;$('timeBox').hidden=pref.end==1;$('tl').value=L?pref.ko:pref.tl;$('tlab').textContent=L?'Last place knocked out every':'Time limit';$('tl').step=L?15:30;
@@ -2594,7 +2614,7 @@ let nt;function flash(t,ms=3500){clearTimeout(nt);$('note').textContent=t;$('not
 
 /* ---------- online: the host's page runs the match, others send their barrier ---------- */
 // bump on every update, so each copy shows which build it is
-const VERSION='1.70';$('ver').textContent='Version '+VERSION;
+const VERSION='1.74';$('ver').textContent='Version '+VERSION;
 let room=null,net=null;
 // away from claude.ai (GitHub Pages or any other web host) there's no shared room service, so matches connect browser to browser
 // with PeerJS. The first page to open a match code becomes its hub. Everyone else connects to it, and the hub passes each
@@ -2759,7 +2779,7 @@ function ctl(d){const s=view,side=s>1,lead=d.seat.find(Boolean)==d.seat[s],over=
 $('ctlCh').onclick=()=>{if(!net)return;const c=(((S.cs||[0,1,2,3])[view]|0)+1)%4;pref.myc=c;save();S.cs[view]=c;net.r.presence({ch:c}).catch(()=>{});$('ctlCh').textContent='Robot: '+ROB[c].name+(S.chp?' · '+PERKT[c]:'')+'  ▶'};
 $('ctlGo').onclick=()=>{if(net)net.r.presence({go:++net.go}).catch(()=>{})};
 // the first phone in a TV match can change the rules: it opens the same pages as the big screen, and sends each change to it
-function cfg(id){const on=!!id;if(!on&&document.body.classList.contains('cfg'))rlPush();document.body.classList.toggle('cfg',on);if(on){if(net.hrl&&!(performance.now()-(net.rlt||-1e9)<3000)){rlSet(net.hrl);prefUI()}$('rulesP').textContent='Turn these on or off for the match.';for(const b of $('pRules').querySelectorAll('.sw[data-o]'))b.disabled=false;swUp()}
+function cfg(id){const on=!!id;if(!on&&document.body.classList.contains('cfg'))rlPush();document.body.classList.toggle('cfg',on);if(on){if(net.hrl&&!(performance.now()-(net.rlt||-1e9)<3000)){rlSet(net.hrl);prefUI()}$('rulesP').textContent='Turn rules on or off.';for(const b of $('pRules').querySelectorAll('.sw[data-o]'))b.disabled=false;swUp()}
   for(const p of['pMenu','pRoom','pEnd','pPause','pPow','pSet','pRules','pHow','pSetup','pChar'])$(p).hidden=p!=id;$('panel').hidden=!on;if(on)$('panel').scrollTop=0}
 $('ctlCfg').onclick=e=>{const b=e.target.closest('button');if(b&&net&&net.pad)cfg(b.dataset.p)};
 const rlPush=()=>{if(!net||!net.pad)return;const o=rlOf(),j=JSON.stringify(o);if(j!=net.rls){net.rls=j;net.rlt=performance.now();net.r.presence({rl:o}).catch(()=>{})}};
