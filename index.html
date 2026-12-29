@@ -671,7 +671,7 @@ const PBW=1.75,PBV=3,BKMAX=2.6,BKV=4,BKR=.47,TIRECLR=.95+.7+.45,ARENA=['Factory'
 function lvInit(v){const r=()=>Math.random();
   if(v==1)return{v,fs:-1,ft:0,fn:40,nx:r()*4|0,fw:-1,bz:0,bn:25,bw:0,ca:[-1,0,0],cat:0,cnn:12,sb:null,sid:0};
   if(v==2)return{v,bt:-9,bm:[[-3.2,-2.4],[3.1,2.5]],sn:20,sw:0,mg:{x:0,z:0,on:0,n:20,w:0},ty:null,tn:9};
-  if(v==3)return{v,bd:r()<.5?1:-1,or:0,fn:15,fw:0,rs:1,cr:[[2,0,1,0],[2+BPER/2,0,1,0]],pn:30,pa:0,pw:0,it:[],iid:0,lb:[],bo:[0,0,0,0]};return null}
+  if(v==3)return{v,bd:r()<.5?1:-1,or:0,fn:15,fw:0,rs:1,cr:[[2,0,1,0],[2+BPER/2,0,1,0]],pn:30,pa:0,pw:0,it:[],iid:0,lb:[],lh:[],ln:2+(r()*4|0),bo:[0,0,0,0]};return null}
 // where a point s along the baggage carousel is, and which way the loop runs there
 function loopAt(s){const L=BELTX,r=BELTZ,a0=2*L,a1=a0+Math.PI*r,a2=a1+2*L;s=(s%BPER+BPER)%BPER;
   if(s<a0)return[-L+s,-r,1,0];if(s<a1){const a=(s-a0)/r;return[L+r*Math.sin(a),-r*Math.cos(a),Math.cos(a),Math.sin(a)]}
@@ -714,15 +714,15 @@ function lvBall(S,b,dt,auth,ev){const L=S.L;
     for(const c of L.cr){if(c[2]<=0)continue;const[pa,pl]=loopAt(c[0]),cx=L.or?pl:pa,cz=L.or?-pa:pl,dx=b.x-cx,dz=b.z-cz,qx=cl(dx,-CRATE,CRATE),qz=cl(dz,-CRATE,CRATE);let ex=dx-qx,ez=dz-qz,d=Math.hypot(ex,ez);
       if(d<BR){if(d<1e-6){if(Math.abs(dx)>Math.abs(dz)){ex=Math.sign(dx)||1;ez=0}else{ex=0;ez=Math.sign(dz)||1}d=0}const nx=d?ex/d:ex,nz=d?ez/d:ez,vn=b.vx*nx+b.vz*nz;b.x+=nx*(BR-d);b.z+=nz*(BR-d);
         if(vn<0){b.vx-=1.9*vn*nx;b.vz-=1.9*vn*nz;b.w*=.5;if(auth){lugBurst(S,c,ev);ev.push({k:'crate',x:b.x,z:b.z})}}}}lugBall(S,b,dt,ev)}}
-/* airport luggage: a suitcase that is hit bursts, and one surprise comes out. At most LUGMAX that touch the play are out at once; beyond that only the harmless ones (clothes, umbrella, underwear) come out.
+/* airport luggage: a suitcase that is hit bursts, and one surprise comes out. Most hold only clothes, an umbrella or underwear; now and then one touches the play, with at most LUGMAX of those out at once.
    q: k kind, i id, x z where, t seconds left, vx vz speed, a angle, s the robot wearing it, or 1 once the cat is leaving */
 const CAT=1,BOWL=2,CLOTHES=3,BROLLY=4,MIST=5,LBOMB=6,DRYER=7,PANTS=8,LUGT=[0,6,14,9,5,6,5,8,7],LUGMAX=2,MISTR=3.1,BOOMR=5,BWR=.95,LBR=.7,DRYR=4.8,BOOMSTUN=3;
 const lugLive=k=>k==CAT||k==BOWL||k==MIST||k==LBOMB||k==DRYER;
 const inMist=(S,b)=>!!(S.L&&S.L.it&&S.L.it.some(q=>q.k==MIST&&q.t<LUGT[MIST]-.4&&Math.hypot(b.x-q.x,b.z-q.z)<MISTR));
 function lugOpen(S,x,z){const L=S.L,busy=L.it.filter(q=>lugLive(q.k)).length>=LUGMAX,R1=()=>Math.random();if(L.it.length>7)return;
-  // every surprise comes up once before any comes up again
-  if(!L.lb.length){L.lb=[1,2,3,4,5,6,7,8];for(let i=7;i>0;i--){const j=R1()*(i+1)|0;[L.lb[i],L.lb[j]]=[L.lb[j],L.lb[i]]}}
-  let n=busy?L.lb.findIndex(k=>!lugLive(k)):0,k=n<0?[CLOTHES,BROLLY,PANTS][R1()*3|0]:L.lb.splice(n,1)[0];
+  // most cases only hold something funny; one that touches the play turns up after every 4 to 6 of those. Each set comes up in full before any repeats
+  const live=!busy&&L.ln<=0,pick=(n,a)=>{if(!L[n].length)L[n]=a.map(k=>[R1(),k]).sort((x,y)=>x[0]-y[0]).map(x=>x[1]);return L[n].pop()};L.ln=live?4+(R1()*3|0):L.ln-1;
+  const k=live?pick('lb',[CAT,BOWL,MIST,LBOMB,DRYER]):pick('lh',[CLOTHES,BROLLY,PANTS]);
   const q={k,i:L.iid=(L.iid%9999)+1,x,z,t:LUGT[k],vx:0,vz:0,a:R1()*6.283,s:-1,hk:0},al=[0,1,2,3].filter(i=>!(S.ko&&S.ko[i]));
   if(k==CAT)q.s=0;
   if(k==BOWL){const e={x:0,z:0},s=al[R1()*al.length|0],l=R1()*8-4;setO(s,e,20);if(s<2)e.x=l;else e.z=l;const d=Math.hypot(e.x-x,e.z-z)||1;q.vx=(e.x-x)/d*4.8;q.vz=(e.z-z)/d*4.8}
@@ -2652,7 +2652,7 @@ seg('np',[1,2,3,4],()=>pref.np-1,i=>{pref.np=i+1;keys()});keys();
 const setupN=()=>{const e=document.getElementById('setupN');if(e)e.textContent=LV[pref.lv][0]+' CPUs · '+SPEED[pref.sv][0]+' balls'};
 const live=()=>{save();setupN();if(mode=='demo'||(net&&mode=='host'&&(net.st=='lobby'||net.st=='arena'))){const q=rules(S.len),was=S.tp;for(const k in q)S[k]=q[k];if(mode=='demo')S.len=S.goal=S.lm=S.t=0;if(S.tp!=was)S.sc=[0,0,0,0]}if(net)lobby();send(true)};
 seg('lv',LV.map(l=>l[0]),()=>pref.lv,i=>{pref.lv=i;setupN()});setupN();
-const LVT=['The classic steel deck.','Slippery slides, snowball cannons, and blizzards.','Tire bumpers that bounce balls at wild angles and move around, and a magnet that grabs balls.','Baggage belts that push balls sideways, and rolling luggage that bursts open with surprises: a cat, a bomb, a bowling ball and more.'];
+const LVT=['The classic steel deck.','Slippery slides, snowball cannons, and blizzards.','Tire bumpers that bounce balls at wild angles and move around, and a magnet that grabs balls.','Baggage belts that push balls sideways, and rolling luggage that bursts open. Now and then a cat, a bomb or a bowling ball gets out.'];
 const lvlUp=()=>$('lvlT').textContent=LVT[pref.lvl|0];seg('lvl',ARENA,()=>pref.lvl|0,i=>{pref.lvl=i;lvlUp();live()});lvlUp();
 seg('sv',SPEED.map(v=>v[0]),()=>pref.sv,i=>{pref.sv=i;live()});seg('ru',RAMP.map(v=>v[0]),()=>pref.ru,i=>{pref.ru=i;live()});seg('dr',DROPS.map(v=>v[0]),()=>pref.dr,i=>{pref.dr=i;live()});
 if(pref.mx>5)pref.mx=5;
@@ -2868,7 +2868,7 @@ let nt;function flash(t,ms=3500){clearTimeout(nt);$('note').textContent=t;$('not
 
 /* ---------- online: the host's page runs the match, others send their barrier ---------- */
 // bump on every update, so each copy shows which build it is
-const VERSION='1.83';$('ver').textContent='Version '+VERSION;
+const VERSION='1.84';$('ver').textContent='Version '+VERSION;
 let room=null,net=null;
 // away from claude.ai (GitHub Pages or any other web host) there's no shared room service, so matches connect browser to browser
 // with PeerJS. The first page to open a match code becomes its hub. Everyone else connects to it, and the hub passes each
