@@ -271,6 +271,29 @@ main:not(.menu),#pads,#ctl{touch-action:none}
 #lvsGo[hidden]{display:none}
 @media(max-width:700px){#lvsCards{grid-template-columns:repeat(2,minmax(0,1fr))}#lvs .lvc span{display:none}#lvs .lvc svg{width:min(100%,96px)}#lvsHint{display:none}#lvs{background:linear-gradient(#1b152800 0,#1b152800 30%,#1b1528f2 42%)}}
 @media(max-height:520px){#lvs .lvc span{display:none}#lvs .lvc svg{width:min(100%,80px)}#lvsHead p{display:none}}
+/* phones: a slim menu (a strip along the bottom, or a side panel when sideways) so the match in the picked arena stays in full view */
+@media(max-width:700px),(orientation:landscape) and (max-height:520px){
+  body.lvsOn #bar,body.lvsOn #hud,body.lvsOn #pads,body.lvsOn #note{display:none!important}
+  #lvs{--pad:max(10px,env(safe-area-inset-bottom,0px));background:none}
+  #lvsHead{background:none;padding:max(12px,env(safe-area-inset-top,0px)) 12px 0}#lvsHead p{display:none}
+  #lvsHead h2{width:max-content;font-size:20px;background:#1b1528e6;padding:7px 14px;border-radius:12px}
+  #lvsGap{display:contents}
+  #lvsCards{grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:auto;height:104px;padding:10px 10px 0;background:#1b1528}
+  #lvs .lvc,#lvs .lvc.on{padding:6px 2px;gap:3px;border-radius:12px;transform:none;justify-content:center;min-height:0}
+  #lvs .lvc svg{width:auto;height:56px;flex:0 1 56px;min-height:0}#lvs .lvc b{font-size:clamp(11px,3.4vw,14px)}
+  #lvsFoot{background:#1b1528;padding:10px 10px var(--pad);height:calc(54px + var(--pad))}
+  #lvsHint{display:block;font-size:14px;color:#c9c3da}
+  #lvsGo{left:100px;right:10px;bottom:var(--pad);transform:none;height:44px;padding:0;font-size:20px;border-radius:12px;box-shadow:none}
+  body.lvsOn main{padding-bottom:calc(158px + max(10px,env(safe-area-inset-bottom,0px)))}
+}
+@media(orientation:landscape) and (max-height:520px){
+  #lvs{--sl:env(safe-area-inset-left,0px);right:auto;width:calc(244px + var(--sl));padding-left:var(--sl);background:#1b1528}
+  #lvsHead h2{background:none;padding:0}
+  #lvsCards{grid-template-columns:1fr 1fr;grid-template-rows:repeat(2,minmax(0,112px));margin:0;height:auto;flex:1;min-height:0;align-content:start}
+  #lvs .lvc b{font-size:14px}#lvsBack{padding:0 14px}
+  #lvsGo{left:calc(84px + var(--sl));font-size:18px}
+  body.lvsOn main{padding:0 0 0 calc(244px + env(safe-area-inset-left,0px))}
+}
 </style>
 <div id="cs3" hidden>
   <div id="csHead"><h2>Choose your robots</h2><button id="csPerk" role="switch"></button></div>
@@ -476,6 +499,21 @@ body.ctl.cfg main{display:block;overflow:auto}body.ctl.cfg #ctl,body.ctl.cfg #st
 #keysP div[data-k="h"]{width:clamp(96px,min(34vw,22vh),170px)}
 #keysP .dsh{width:clamp(56px,min(18vw,14vh),96px)}
 @media(max-height:500px){body.inplay:not(.ctl) #bar button{min-height:40px;padding:4px 12px;font-size:14px}body.inplay:not(.ctl) #hud{padding-right:96px}}
+/* a match on a sideways phone: scores float in the top corners, so the arena gets the whole height */
+@media(orientation:landscape) and (max-height:519px) and (min-aspect-ratio:3/2){
+  body.inplay:not(.ctl):not(.lobbyc) #hud{position:fixed;z-index:5;top:8px;left:max(12px,env(safe-area-inset-left,0px));right:max(12px,env(safe-area-inset-right,0px));padding:0;background:none;pointer-events:none;grid-template-columns:128px 58px 1fr 128px;grid-auto-rows:auto;gap:6px 8px;align-items:start}
+  body.inplay:not(.ctl) .card{grid-column:1;grid-row:1;padding:2px 10px 3px}body.inplay:not(.ctl) .card svg{width:20px;height:16px}
+  body.inplay:not(.ctl) .card[data-q="1"],body.inplay:not(.ctl) .card[data-q="3"]{grid-row:2}
+  body.inplay:not(.ctl) .card[data-q="2"],body.inplay:not(.ctl) .card[data-q="3"]{grid-column:4}
+  body.inplay:not(.ctl) #clock{grid-column:2;grid-row:1;height:36px;padding:0 4px}
+  body.inplay:not(.ctl) #bar{flex-direction:row;top:8px;right:calc(max(12px,env(safe-area-inset-right,0px)) + 136px)}
+  body.inplay #bombN{top:96px}body.inplay #note{top:54px}
+}
+@media(orientation:landscape) and (max-height:519px) and (min-aspect-ratio:3/2) and (max-width:760px){
+  body.inplay:not(.ctl):not(.lobbyc) #hud{grid-template-columns:104px 50px 1fr 104px}body.inplay:not(.ctl) .card svg{display:none}
+  body.inplay:not(.ctl) #clock{min-width:0;font-size:20px}
+  body.inplay:not(.ctl) #bar{right:calc(max(12px,env(safe-area-inset-right,0px)) + 110px)}body.inplay:not(.ctl) #bar button{padding:4px 7px;font-size:12px;min-height:38px}
+}
 @media (orientation:landscape) and (max-height:520px){#keysP div[data-k="h"]{width:clamp(96px,40vh,170px)}#keysP .dsh{width:clamp(56px,22vh,96px)}
   #cs3 .csk,#cs3 .csy{display:none}#cs3 .csc{padding:4px 6px 6px}#csCards{padding-top:6px}#csHead{padding-block:4px}#csHead h2{font-size:20px}#csFoot{padding-block:4px}#csHint{font-size:12px}}
 
@@ -980,7 +1018,7 @@ function makeGfx(){
   $('stage').prepend(rn.domElement);
   const C=h=>new T.Color(h).convertSRGBToLinear();
   const sc=new T.Scene();sc.background=C('#2a2138');sc.fog=new T.Fog(sc.background,46,95);
-  const cam=new T.PerspectiveCamera(34,1,1,200);
+  const cam=new T.PerspectiveCamera(34,1,1,200);cam.aim=new T.Vector3();
   const mat=(h,o={})=>new T.MeshStandardMaterial(Object.assign({color:C(h),roughness:.6},o));
   const lit=(h,k=.9)=>mat(h,{emissive:C(h),emissiveIntensity:k});
   const mesh=(g,m,p,x=0,y=0,z=0,sh=1)=>{const a=new T.Mesh(g,m);a.position.set(x,y,z);a.castShadow=!!sh;a.receiveShadow=true;p.add(a);return a};
@@ -1935,11 +1973,18 @@ function makeGfx(){
     sun.color.lerp(NIGHT[0],n*.8);sun.intensity*=1-.42*n;hemi.color.lerp(NIGHT[1].clone().lerp(NIGHT[3],w*.45),n*.85);hemi.intensity=.8-.16*n;sc.background.lerp(NIGHT[2],n);sc.fog.color.copy(sc.background);snowM(n);
     aur.forEach((el,i)=>{el.style.opacity=n*(i?.65+.25*Math.sin(tm*.7):.85+.15*Math.sin(tm*.45+2));el.style.backgroundPosition=(i?-tm*1.7:tm*2.6)%110+'% '+Math.sin(tm*.3+i*2)*6+'px'})}
   function paChime(){if(mode=='demo')return;[[784,0],[659,.4],[523,.8]].forEach(([f,at])=>{tone(f,1.3,'sine',.13,f,at);tone(f*2,.7,'sine',.035,f*2,at)})}
+  // phones: a lower, closer camera that fills the screen. It aims a little off centre so the far wall and your own goal line both
+  // sit right at the edges of the screen. Used for a sideways match and behind the phone's arena menu
+  function placeLow(asp,menu){const up=menu&&asp<1,e=up?.95:.8,top=menu?.9:.93,bot=menu?-.93:-.97,zf=menu?-16.5:-16.8,zn=menu?16:14.2,Y=new T.Vector3(0,1,0);let L=0;
+    for(let d=10;d<110;d+=.3){let lo=-12,hi=16,t=0,b=0;
+      for(let i=0;i<20;i++){L=(lo+hi)/2;cam.position.set(0,Math.sin(e)*d,Math.cos(e)*d+L);cam.lookAt(0,0,L);cam.updateMatrixWorld();cam.updateProjectionMatrix();t=V.set(0,0,zf).project(cam).y;b=V.set(0,0,zn).project(cam).y;if(t-top>bot-b)hi=L;else lo=L}
+      if(t<=top+.004&&b>=bot-.004&&V.set(13.4,0,8).project(cam).x<=.99)break}
+    cam.position.applyAxisAngle(Y,rot[view]);cam.aim.set(0,0,L).applyAxisAngle(Y,rot[view]);cam.home=cam.position.clone();cam.pmax=0;const f=cam.home.length();sc.fog.near=f+12;sc.fog.far=f+62;cam.lookAt(cam.aim);cam.updateMatrixWorld()}
   function place(){const el=$('stage'),w=el.clientWidth,h=el.clientHeight;if(!w||!h)return;rn.setSize(w,h,false);cam.aspect=w/h;
-    // a phone held sideways: look a little more from above and keep your own goal zone in view
-    const flat=mode!='demo'&&h<520&&w/h>1.5;const e=mode=='demo'?.42:w/h<.95?1.2:flat?1.12:1.0,a=rot[view];let d=24;
+    const still=document.body.classList.contains('lvsOn')&&matchMedia('(max-width:700px),(orientation:landscape) and (max-height:520px)').matches,flat=mode!='demo'&&h<520&&w/h>1.5;
+    cam.still=still;cam.aim.set(0,0,0);cam.fov=34;if(still||flat){placeLow(w/h,still);return}const e=mode=='demo'?.42:w/h<.95?1.2:1.0,a=rot[view];let d=24;
     for(;d<110;d+=.8){cam.position.set(Math.sin(a)*Math.cos(e)*d,Math.sin(e)*d,Math.cos(a)*Math.cos(e)*d);cam.lookAt(0,0,0);cam.updateMatrixWorld();cam.updateProjectionMatrix();
-      let ok=true;for(const x of[-13.1,13.1])for(const z of[-13,13]){V.set(x,0,z).project(cam);if(Math.abs(V.x)>.99||V.y<-.95||V.y>.95)ok=false}if(flat){V.set(Math.sin(a)*16.2,0,Math.cos(a)*16.2).project(cam);if(V.y<-.97)ok=false}if(ok&&mode!='demo'){V.set(Math.sin(a)*14.3,0,Math.cos(a)*14.3).project(cam);if(V.y<-.97)ok=false}if(ok)break}
+      let ok=true;for(const x of[-13.1,13.1])for(const z of[-13,13]){V.set(x,0,z).project(cam);if(Math.abs(V.x)>.99||V.y<-.95||V.y>.95)ok=false}if(ok&&mode!='demo'){V.set(Math.sin(a)*14.3,0,Math.cos(a)*14.3).project(cam);if(V.y<-.97)ok=false}if(ok)break}
     cam.home=cam.position.clone();sc.fog.near=d+12;sc.fog.far=d+62;
     // how far a long rally may zoom in while the near player stays on screen
     let m=.16;for(;m>0;m-=.01){cam.position.copy(cam.home).multiplyScalar(1-m);cam.lookAt(0,0,0);cam.updateMatrixWorld();V.set(Math.sin(a)*14.3,0,Math.cos(a)*14.3).project(cam);if(V.y>-.975&&Math.abs(V.x)<.99)break}cam.pmax=Math.max(0,m);cam.position.copy(cam.home);cam.lookAt(0,0,0);cam.updateMatrixWorld()}
@@ -2098,12 +2143,12 @@ function makeGfx(){
     shake=Math.max(0,shake-dt*2.2);if(cam.home){fz=foc?Math.min(1,fz+dt/1.4):Math.max(0,fz-dt/.6);const e=fz*fz*(3-2*fz);
       // winner moment: the camera glides in front of the winning robot, far enough back to see its whole celebration
       if(e>0&&focS>=0){const q=seats[focS],r=rot[focS],lz=PL+2.1,wx=Math.cos(r)*q.x+Math.sin(r)*lz,wz=-Math.sin(r)*q.x+Math.cos(r)*lz;
-        T1.set(wx*ZB,ZH,wz*ZB);cam.position.copy(cam.home).lerp(T1,e);T2.set(wx*e,ZL*e,wz*e);cam.lookAt(T2);const fv=34-ZF*e;if(cam.fov!=fv){cam.fov=fv;cam.updateProjectionMatrix()}}else{
+        T1.set(wx*ZB,ZH,wz*ZB);cam.position.copy(cam.home).lerp(T1,e);T2.set(wx*e,ZL*e,wz*e).addScaledVector(cam.aim,1-e);cam.lookAt(T2);const fv=34-ZF*e;if(cam.fov!=fv){cam.fov=fv;cam.updateProjectionMatrix()}}else{
         // title and menu showcase: the camera drifts round the arena, rising and dipping, now and then facing the window wall
-        const on=mode=='demo'&&!calm;mz+=((on?1:0)-mz)*Math.min(1,dt*.6);
+        const on=mode=='demo'&&!calm&&!cam.still;mz+=((on?1:0)-mz)*Math.min(1,dt*(cam.still?3:.6));
         if(mz>.001){const t=(mt+=dt),a=t*.11,r=39+5*Math.sin(t*.19),h=13+5*Math.sin(t*.15+1.2),k=mz*mz*(3-2*mz);
-          T1.set(Math.sin(a)*r,h,Math.cos(a)*r);cam.position.copy(cam.home).lerp(T1,k);T2.set(2.5*Math.sin(t*.13)*k,0,2.5*Math.cos(t*.09)*k);cam.lookAt(T2)}
-        else{mt=0;cam.position.copy(cam.home).multiplyScalar(1-Math.min(cam.pmax==null?.16:cam.pmax,.16*push));cam.lookAt(0,0,0)}
+          T1.set(Math.sin(a)*r,h,Math.cos(a)*r);cam.position.copy(cam.home).lerp(T1,k);T2.set(2.5*Math.sin(t*.13)*k,0,2.5*Math.cos(t*.09)*k).addScaledVector(cam.aim,1-k);cam.lookAt(T2)}
+        else{mt=0;cam.position.copy(cam.home).multiplyScalar(1-Math.min(cam.pmax==null?.16:cam.pmax,.16*push));cam.lookAt(cam.aim)}
         if(cam.fov!=34){cam.fov=34;cam.updateProjectionMatrix()}}
       if(!calm&&shake>0&&!foc&&fz<=0)cam.position.x+=Math.sin(tm*70)*shake*.35}
     rn.render(sc,cam)}
@@ -2469,7 +2514,7 @@ $('hud').innerHTML=[0,2,9,1,3].map(s=>s==9?`<div id="clock" class="num" role="ti
 // seats clockwise as seen from above; the viewer's own score comes first, then their partner, then the rest in order round the arena
 const RING=[0,2,1,3];let hudKey='';
 function hud(){{const d=mode=='demo';if(document.body.classList.contains('demo')!=d){document.body.classList.toggle('demo',d);gfx&&gfx.place()}}const sec=S.len||S.lm?Math.ceil(S.t):Math.floor(S.el),key=S.sc+'|'+sec+'|'+S.len+'|'+S.tp+!!S.sd+S.goal+'|'+names+'|'+mode+view+'|'+S.ko+'|'+S.du;if(key==hudKey)return;hudKey=key;
-  const me=localSeats(),top=Math.max(...S.sc),k0=RING.indexOf(view),round=[0,1,2,3].map(i=>RING[(k0+i)%4]),line=S.tp?[...round.filter(s=>team(S,s)==team(S,view)),...round.filter(s=>team(S,s)!=team(S,view))]:[round[1],round[0],round[2],round[3]];$('clock').style.order=2;for(let s=0;s<4;s++){const c=$('k'+s);c.children[0].textContent=who(s);c.children[1].textContent=S.sc[s];c.classList.toggle('me',me.includes(s)&&mode!='demo');c.classList.toggle('t0',!!S.tp&&!team(S,s));c.classList.toggle('t1',!!S.tp&&!!team(S,s));const at=line.indexOf(s);c.style.order=at<2?at:at+1;c.classList.toggle('lead',top>0&&S.sc[s]==top&&!(S.ko&&S.ko[s]));c.classList.toggle('ko',!!(S.ko&&S.ko[s]));c.classList.toggle('duel',!!(S.du&&S.du.includes(s)));const pp=c.children[2];if(pp.children.length!=S.goal)pp.innerHTML='<i></i>'.repeat(S.goal);[...pp.children].forEach((p,i)=>p.classList.toggle('on',i<S.sc[s]))}
+  const me=localSeats(),top=Math.max(...S.sc),k0=RING.indexOf(view),round=[0,1,2,3].map(i=>RING[(k0+i)%4]),line=S.tp?[...round.filter(s=>team(S,s)==team(S,view)),...round.filter(s=>team(S,s)!=team(S,view))]:[round[1],round[0],round[2],round[3]];$('clock').style.order=2;for(let s=0;s<4;s++){const c=$('k'+s);c.children[0].textContent=who(s);c.children[1].textContent=S.sc[s];c.classList.toggle('me',me.includes(s)&&mode!='demo');c.classList.toggle('t0',!!S.tp&&!team(S,s));c.classList.toggle('t1',!!S.tp&&!!team(S,s));const at=line.indexOf(s);c.style.order=at<2?at:at+1;c.dataset.q=at;c.classList.toggle('lead',top>0&&S.sc[s]==top&&!(S.ko&&S.ko[s]));c.classList.toggle('ko',!!(S.ko&&S.ko[s]));c.classList.toggle('duel',!!(S.du&&S.du.includes(s)));const pp=c.children[2];if(pp.children.length!=S.goal)pp.innerHTML='<i></i>'.repeat(S.goal);[...pp.children].forEach((p,i)=>p.classList.toggle('on',i<S.sc[s]))}
   $('clock').textContent=S.sd?'+'+Math.floor(S.sd):S.lm?(S.du?'VS':sec):S.len&&S.len<100?sec:(sec/60|0)+':'+String(sec%60).padStart(2,'0');$('clock').classList.toggle('low',(!!S.sd||!!(S.len||S.lm)&&sec<=10||!!S.du)&&mode!='demo')}
 // let go of the winner close-up: back to the normal view
 function unhold(){$('winfx').hidden=true;$('seeR').hidden=true;if(gfx){gfx.focus(null);gfx.calm()}}
@@ -2696,7 +2741,7 @@ let nt;function flash(t,ms=3500){clearTimeout(nt);$('note').textContent=t;$('not
 
 /* ---------- online: the host's page runs the match, others send their barrier ---------- */
 // bump on every update, so each copy shows which build it is
-const VERSION='1.81';$('ver').textContent='Version '+VERSION;
+const VERSION='1.82';$('ver').textContent='Version '+VERSION;
 let room=null,net=null;
 // away from claude.ai (GitHub Pages or any other web host) there's no shared room service, so matches connect browser to browser
 // with PeerJS. The first page to open a match code becomes its hub. Everyone else connects to it, and the hub passes each
@@ -2818,13 +2863,13 @@ return v=>[factoryI,ice,junk,air][v]})();
   function draw(){[...$('lvsCards').children].forEach((b,i)=>{b.classList.toggle('on',i==sel);b.setAttribute('aria-pressed',i==sel)});
     const tv=NETM&&net&&net.tv;$('lvsGo').hidden=!can()||!picked;$('lvsBack').textContent=NETM&&mode=='client'?'Leave match':'Back';
     $('lvsSub').textContent=NETM&&mode=='client'?'The host is choosing the arena.':tv?'The first player picks with their phone: Hit to pick an arena, then Hit again to start.':'Pick where the match is played.';
-    $('lvsHint').textContent=can()?(tv?'Or click an arena here.':picked?'Hit or Enter to start, Esc to go back':'← → to browse, Hit or Enter to pick, Esc to go back'):''}
+    $('lvsHint').textContent=coarse&&!tv?(can()?(picked?'':'Tap an arena to see it'):'The host is choosing the arena.'):can()?(tv?'Or click an arena here.':picked?'Hit or Enter to start, Esc to go back':'← → to browse, Hit or Enter to pick, Esc to go back'):''}
   function pick(i){if(!can())return;sel=(i+4)%4;picked=true;if(pref.lvl!==sel){pref.lvl=sel;save();typeof prefUI=='function'&&prefUI();live()}draw();if(NETM&&net)send(true)}
   function go(){if(!can()||!on||performance.now()<ready)return;close();if(NETM)startNet();else startLocal()}
   function hit(){if(!can()||!on||performance.now()<ready)return;if(picked)go();else pick(sel)}
   function back(){if(!on)return;close();if(NETM){if(mode=='host')netChars();else leave()}else CS3.open(false)}
-  function open(netMode){NETM=!!netMode;sel=pref.lvl|0;picked=false;on=true;ready=performance.now()+400;pk.id=null;show(null);$('lvs').hidden=false;document.body.classList.add('lvsOn');draw();if(can())live();clearInterval(raf);raf=setInterval(loop,40)}
-  function close(){on=false;clearInterval(raf);$('lvs').hidden=true;document.body.classList.remove('lvsOn')}
+  function open(netMode){NETM=!!netMode;sel=pref.lvl|0;picked=false;on=true;ready=performance.now()+400;pk.id=null;show(null);$('lvs').hidden=false;document.body.classList.add('lvsOn');gfx&&gfx.place();draw();if(can())live();clearInterval(raf);raf=setInterval(loop,40)}
+  function close(){on=false;clearInterval(raf);$('lvs').hidden=true;document.body.classList.remove('lvsOn');gfx&&gfx.place()}
   // from the host: which arena is picked
   function host(i){if(!on||can())return;const v=cl(i|0,0,3);if(v!=sel){sel=v;draw()}}
   function loop(){if(!on)return;
