@@ -1,0 +1,13 @@
+:root{color-scheme:light;--moss:#2a2138;--deep:#1b1528;--paper:#eceaf1;--ink:#1b1528;--plum:#cf1268;
+--c0:#2673f0;--c1:#e8372f;--c2:#ffc51c;--c3:#1fa35c}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%;margin:0}
+body{background:var(--deep);color:var(--ink);font:600 16px/1.45 "Exo 2",system-ui,sans-serif;display:flex;flex-direction:column;overflow:hidden;-webkit-user-select:none;user-select:none}
+h1,h2,.num,.go{font-family:"Russo One","Exo 2",system-ui,sans-serif;font-weight:400;line-height:1.05;margin:0}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer;min-height:44px;border:0;border-radius:12px;padding:8px 16px;font-weight:800;touch-action:manipulation}
+:focus-visible,body.padnav #panel :focus{outline:3px solid #fff;outline-offset:2px;box-shadow:0 0 0 6px var(--ink)}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+#tHere:not([hidden])~.set2{display:none}
+#setBtn{margin-bottom:10px}

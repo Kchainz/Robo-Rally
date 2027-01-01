@@ -1,0 +1,12 @@
+@include rules/numbers.js
+@include rules/match-options.js
+@include rules/robots.js
+@include rules/new-match.js
+@include rules/power-ups.js
+@include rules/shots.js
+@include rules/scoring.js
+@include rules/arenas.js
+@include rules/airport-luggage.js
+@include rules/arena-sync.js
+@include rules/step.js
+@include rules/computer-players.js

@@ -1,0 +1,8 @@
+{
+  "private": true,
+  "description": "What tools/check.js needs. The game itself needs none of this.",
+  "devDependencies": {
+    "peer": "1.0.2",
+    "three": "0.128.0"
+  }
+}

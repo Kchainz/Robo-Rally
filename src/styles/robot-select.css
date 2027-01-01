@@ -1,0 +1,31 @@
+#cs3{position:fixed;inset:0;z-index:40;display:flex;flex-direction:column;background:#1b1528;color:#eceaf1;font:600 16px/1.4 "Exo 2",system-ui,sans-serif;user-select:none;-webkit-user-select:none}
+#cs3[hidden]{display:none}
+#csHead{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px max(16px,3vw)}
+#csHead h2{color:#eceaf1;font:400 clamp(22px,3.4vw,34px)/1.05 "Russo One",system-ui,sans-serif;margin:0}
+#csPerk{border:0;border-radius:99px;padding:8px 14px;background:rgba(236,234,241,.14);color:#eceaf1;font:800 14px "Exo 2",sans-serif;cursor:pointer;min-height:40px}
+#csPerk[aria-checked=true]{background:#cf1268;color:#fff}
+#csStage{flex:1;position:relative;min-height:0}
+#csCv{position:absolute;inset:0;width:100%;height:100%;display:block;cursor:pointer}
+#cs3 .say{position:absolute;transform:translate(-50%,-100%);background:#eceaf1;color:#1b1528;font:800 clamp(12px,1.5vw,16px)/1.2 "Exo 2",sans-serif;padding:6px 12px;border-radius:14px;max-width:24vw;text-align:center;transition:opacity .25s;pointer-events:none;opacity:0}
+#cs3 .say::after{content:"";position:absolute;left:50%;bottom:-8px;margin-left:-8px;border:8px solid transparent;border-bottom:0;border-top-color:#eceaf1}
+#csAll{position:absolute;left:50%;bottom:16px;transform:translateX(-50%);white-space:nowrap;font:400 clamp(24px,4.4vw,46px) "Russo One",sans-serif;background:#cf1268;color:#fff;border:0;border-radius:18px;padding:10px 26px;cursor:pointer;box-shadow:0 7px 0 #7d0a3f}
+#csCards{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:clamp(6px,1.2vw,14px);padding:10px max(10px,2vw) 6px;background:#2a2138}
+#cs3 .csc{border-radius:16px;background:rgba(0,0,0,.25);border-top:5px solid var(--c);padding:8px clamp(6px,1vw,12px) 10px;text-align:center}
+#cs3 .csc.csr{background:var(--c)}
+#cs3 .csc.csr.csyl,#cs3 .csc.csr.csyl *{color:#1b1528}
+#cs3 .csp{font-size:13px;color:#c9c3da}#cs3 .csr .csp{color:#fff}
+#cs3 .crow2{display:flex;align-items:center;justify-content:space-between;gap:4px}
+#cs3 .crow2 i{width:44px;flex:none}#cs3 .csc .csw{display:flex;align-items:center;justify-content:center;opacity:.85}#cs3 .crow2 b{font:400 clamp(18px,2.6vw,28px)/1.1 "Russo One",sans-serif}
+#cs3 .csc button{width:44px;height:44px;flex:none;border:0;border-radius:50%;background:rgba(236,234,241,.14);color:#eceaf1;font-size:18px;cursor:pointer;padding:0}
+#cs3 button:focus-visible{outline:3px solid #eceaf1;outline-offset:2px}
+#cs3 .csk{font-size:13px;color:#c9c3da;margin:2px 0 6px}#cs3 .csr .csk{color:#fff}
+#cs3 .csc .csg{display:block;width:100%;border-radius:12px;height:40px;font:800 15px "Exo 2",sans-serif;background:var(--c);color:#fff}
+#cs3 .csc.cscp .csg{background:rgba(236,234,241,.14)}
+#cs3 .csr .csg{background:rgba(0,0,0,.25)}
+#cs3 .csy{font-size:13px;color:#a9a2bd;margin-top:6px}#cs3 .csr .csy{color:#fff}
+#csFoot{display:flex;align-items:center;gap:14px;padding:6px max(10px,2vw) max(10px,env(safe-area-inset-bottom,0px));background:#2a2138}
+#csBack{border:0;border-radius:12px;height:44px;padding:0 20px;background:rgba(236,234,241,.14);color:#eceaf1;font:800 15px "Exo 2",sans-serif;cursor:pointer}
+#csHint{font-size:13px;color:#a9a2bd}
+@media(max-width:700px){#cs3 .csk,#cs3 .csy{display:none}#cs3 .crow2 button{width:34px;height:34px}#cs3 .csc{padding:6px 4px 8px}#csHint{display:none}}
+@media(max-width:480px){#cs3 .crow2{flex-wrap:wrap;justify-content:center}#cs3 .crow2 b{order:-1;flex-basis:100%;font-size:17px}#cs3 .crow2 i{display:none}#cs3 .crow2 button{width:36px;height:36px}#cs3 .csc .csg{height:44px;font-size:14px}#cs3 .csp{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}}
+@media(prefers-reduced-motion:reduce){#cs3 .say{transition:none}}

@@ -1,0 +1,3 @@
+  function scenery(v){snowG.visible=v==1;band.visible=!v;deckM.visible=v!=2;veil.scale.setScalar(v==2?.8:1);for(const b of rimB)b.visible=v!=1&&v!=2;deck.color.set(v==1?'#dbe9f2':v==3?'#4b5366':'#3b3450');junkG.visible=v==2;for(const k in LCF)LC[k]=v==1?LCI[k]:v==2?LCJ[k]:LCF[k];if(v==3){LC.bg0=C('#9cc4e8');LC.sky0=C('#dbeaff')}if(!v)for(const o of factory)o.visible=true}
+  let snowWind=0;function snowFall(dt){const w=snowWind;for(let i=0;i<flakeN;i++){let y=fp[i*3+1]-dt*(1.6+(i%5)*.3)*(1+w*3);if(y<-7)y+=30;fp[i*3+1]=y;let x=fp[i*3]+Math.sin(tm*.7+i)*dt*.3+w*dt*22;if(x>35)x-=70;fp[i*3]=x}snowP.material.size=w?.4:.22;flakes.attributes.position.needsUpdate=true}
+  const lvG=new T.Group();sc.add(lvG);let lvOn=-1,lvP={},blzO=0;

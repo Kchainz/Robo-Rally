@@ -1,0 +1,44 @@
+#lvs{position:fixed;inset:0;z-index:41;display:flex;flex-direction:column;color:#eceaf1;font:600 16px/1.4 "Exo 2",system-ui,sans-serif;user-select:none;-webkit-user-select:none;background:linear-gradient(#1b152800 0,#1b152800 48%,#1b1528f2 64%)}
+#lvs[hidden]{display:none}
+#blz{position:absolute;inset:0;width:100%;height:100%;z-index:2;pointer-events:none}#blz[hidden]{display:none}
+#lvsHead{padding:12px max(16px,3vw) 14px;background:linear-gradient(#1b1528 70%,#1b152800)}
+#lvsHead h2{margin:0;font:400 clamp(22px,3.4vw,34px)/1.05 "Russo One",system-ui,sans-serif;color:#eceaf1}
+#lvsHead p{margin:4px 0 0;font-size:14px;color:#c9c3da}
+#lvsGap{flex:1;min-height:clamp(58px,9vh,90px);position:relative}
+#lvsCards{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:clamp(6px,1.2vw,14px);padding:0 max(10px,2vw) 10px}
+#lvs .lvc{all:unset;box-sizing:border-box;cursor:pointer;display:flex;flex-direction:column;gap:6px;align-items:center;text-align:center;border-radius:16px;background:#2a2138;padding:10px 8px 12px;border:3px solid transparent;transition:transform .15s,border-color .15s}
+#lvs .lvc svg{width:min(100%,150px);height:auto;display:block}
+#lvs .lvc b{font:400 clamp(16px,2.2vw,24px)/1.1 "Russo One",sans-serif}
+#lvs .lvc span{font-size:13px;color:#c9c3da;line-height:1.35}
+#lvs .lvc.on{border-color:#ffd84a;transform:translateY(-6px);background:#3a2d52}
+#lvs .lvc:focus-visible{outline:3px solid #eceaf1;outline-offset:2px}
+#lvsFoot{display:flex;align-items:center;gap:14px;padding:8px max(10px,2vw) max(10px,env(safe-area-inset-bottom,0px));background:#2a2138}
+#lvsBack{border:0;border-radius:12px;height:44px;padding:0 20px;background:rgba(236,234,241,.14);color:#eceaf1;font:800 15px "Exo 2",sans-serif;cursor:pointer}
+#lvsHint{flex:1;font-size:13px;color:#a9a2bd}
+#lvsGo{position:absolute;left:50%;bottom:16px;transform:translateX(-50%);white-space:nowrap;font:400 clamp(24px,4.4vw,46px) "Russo One",sans-serif;background:#cf1268;color:#fff;border:0;border-radius:18px;padding:10px 26px;cursor:pointer;box-shadow:0 7px 0 #7d0a3f}
+#lvsGo[hidden]{display:none}
+@media(max-width:700px){#lvsCards{grid-template-columns:repeat(2,minmax(0,1fr))}#lvs .lvc span{display:none}#lvs .lvc svg{width:min(100%,96px)}#lvsHint{display:none}#lvs{background:linear-gradient(#1b152800 0,#1b152800 30%,#1b1528f2 42%)}}
+@media(max-height:520px){#lvs .lvc span{display:none}#lvs .lvc svg{width:min(100%,80px)}#lvsHead p{display:none}}
+/* phones: a slim menu (a strip along the bottom, or a side panel when sideways) so the match in the picked arena stays in full view */
+@media(max-width:700px),(orientation:landscape) and (max-height:520px){
+  body.lvsOn #bar,body.lvsOn #hud,body.lvsOn #pads,body.lvsOn #note{display:none!important}
+  #lvs{--pad:max(10px,env(safe-area-inset-bottom,0px));background:none}
+  #lvsHead{background:none;padding:max(12px,env(safe-area-inset-top,0px)) 12px 0}#lvsHead p{display:none}
+  #lvsHead h2{width:max-content;font-size:20px;background:#1b1528e6;padding:7px 14px;border-radius:12px}
+  #lvsGap{display:contents}
+  #lvsCards{grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:auto;height:104px;padding:10px 10px 0;background:#1b1528}
+  #lvs .lvc,#lvs .lvc.on{padding:6px 2px;gap:3px;border-radius:12px;transform:none;justify-content:center;min-height:0}
+  #lvs .lvc svg{width:auto;height:56px;flex:0 1 56px;min-height:0}#lvs .lvc b{font-size:clamp(11px,3.4vw,14px)}
+  #lvsFoot{background:#1b1528;padding:10px 10px var(--pad);height:calc(54px + var(--pad))}
+  #lvsHint{display:block;font-size:14px;color:#c9c3da}
+  #lvsGo{left:100px;right:10px;bottom:var(--pad);transform:none;height:44px;padding:0;font-size:20px;border-radius:12px;box-shadow:none}
+  body.lvsOn main{padding-bottom:calc(158px + max(10px,env(safe-area-inset-bottom,0px)))}
+}
+@media(orientation:landscape) and (max-height:520px){
+  #lvs{--sl:env(safe-area-inset-left,0px);right:auto;width:calc(244px + var(--sl));padding-left:var(--sl);background:#1b1528}
+  #lvsHead h2{background:none;padding:0}
+  #lvsCards{grid-template-columns:1fr 1fr;grid-template-rows:repeat(2,minmax(0,112px));margin:0;height:auto;flex:1;min-height:0;align-content:start}
+  #lvs .lvc b{font-size:14px}#lvsBack{padding:0 14px}
+  #lvsGo{left:calc(84px + var(--sl));font-size:18px}
+  body.lvsOn main{padding:0 0 0 calc(244px + env(safe-area-inset-left,0px))}
+}
