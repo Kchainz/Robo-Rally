@@ -537,26 +537,37 @@ details.more summary{cursor:pointer;font-weight:800;padding:10px 0;min-height:24
 /* ---------- rules and physics (no drawing, plain JSON state) ---------- */
 const R=9.765,G=7.62,AMAX=1.22,BR=.66,PL=8.82,PH=2.94,PV=25.14,SG=[1,-1,1,-1];
 const cl=(v,a,b)=>v<a?a:v>b?b:v;
+// every number worth setting by feel, in one place. The test build's tuning panel (tools/tune-panel.js) changes these while you play; the released game just uses them as they are.
+// w + a power-up's bit: how often it turns up against the others. s + a suitcase surprise's number: how many of it go in each shuffled set (s0 is an empty case). v_ and t_: a recording's volume and timing
+const TN={ball:1,smash:1,ramp:1,curve:1,corner:1.1,swing:.32,rally:.1,react:.3,far:.4,fire:1.15,gold:22,
+  rob:1,width:1,perf:.07,chg:.9,cpu:1,
+  capGap:8,capStay:12,w4:1,w8:1,w16:1,w64:1,w128:1,w256:1,w1024:1,w2048:1,wideT:9,boostT:9,boostV:1.3,shieldT:10,freezeT:2,shrinkT:9,bombN:8,bombStun:4,
+  lugGap:5,crGap:4,s1:1,s2:1,s5:1,s6:1,s7:1,s0:7,s3:1,s4:1,s8:1,catT:6,mistT:6,dryT:8,dryF:1,bowlV:4.8,bowlStun:2,boomStun:3,
+  grip:1,snapG:40,snapT:4,blzG:35,canG:12,sbV:14.95,sbStun:.6,tireG:20,magG:20,magT:4,magF:1,flipG:15,belt:1,
+  vSong:1,vMenu:1,vJing:1,vCount:1,vAnn:1,vLead:1,vHeart:1,vHit:1,vSmash:1,vPerf:1,vBounce:1,vDrop:1,vGoal:1,vVox:1,vFire:1,vDash:1,vPow:1,v_goldboom:1,v_sfxexpl:1,v_sfxray:1,
+  v_sfxmeow:1,v_sfxswipe:1,v_sfxcloth:1,v_sfxbrolly:1,v_sfxbeep:1,v_sfxboom:1,v_sfxdryer:1,vBowl:1,vMist:1,vPants:1,v_sfxcannon:1,v_sfxblizzard:1,vMag:1,v_magrel:1,vTire:1,
+  t_voice:0,t_ann:0,t_goldboom:0,t_sfxexpl:0,t_sfxray:0,t_sfxbrolly:0,t_sfxcloth:0,t_sfxmeow:0,t_sfxswipe:0,t_sfxboom:0,t_sfxcannon:0,t_magrel:0};
+const wpick=a=>{let t=0;for(const k of a)t+=TN['w'+k];let q=Math.random()*t;for(const k of a)if((q-=TN['w'+k])<0)return k;return a[a.length-1]};
 // seats: 0 bottom(+z) 1 top(-z) 2 left(-x) 3 right(+x). o = distance toward that goal, l = position along it
 const getO=(s,b)=>s==0?b.z:s==1?-b.z:s==2?-b.x:b.x,getL=(s,b)=>s<2?b.x:b.z;
 const velO=(s,b)=>s==0?b.vz:s==1?-b.vz:s==2?-b.vx:b.vx,velL=(s,b)=>s<2?b.vx:b.vz;
 function setO(s,b,o){if(s==0)b.z=o;else if(s==1)b.z=-o;else if(s==2)b.x=-o;else b.x=o}
 function setV(s,b,vo,vl){if(s<2){b.vx=vl;b.vz=s?-vo:vo}else{b.vz=vl;b.vx=s==2?-vo:vo}}
 // match options, one bit each
-const PERF=.07; // seconds from pressing hit to contact that count as perfect timing
-const CURVED=.02,REBOUND=.32; // spin that counts as a curve, and how often a corner swings it back round the rival into their goal
-const CORNER=1.1; // a ball leaves a corner this much faster than it would off a plain wall
+// TN.perf: seconds from pressing hit to contact that count as perfect timing
+const CURVED=.02; // spin that counts as a curve. TN.swing: how often a corner swings it back round the rival into their goal
+// TN.corner: a ball leaves a corner this much faster than it would off a plain wall
 const GOALBACK=15.2;/* level with the back edges of the corner pieces */ // back end of each colored goal zone
-const RALLY=.1; // each back-and-forth short-side return between neighbors adds this much speed, up to 7 times
-const FARREACT=0.40; // (was .62, then .50) least time, in seconds, a far-side shot takes to reach a neighbor's goal, so they have a chance to save it
-const BIG=.15,REACT=0.30; // REACT: least time, in seconds, a shot takes to reach a goal (short-side rallies speed this up)
+// TN.rally: each back-and-forth short-side return between neighbors adds this much speed, up to 7 times
+// TN.far: (was .62, then .50) least time, in seconds, a far-side shot takes to reach a neighbor's goal, so they have a chance to save it
+const BIG=.15; // TN.react: least time, in seconds, a shot takes to reach a goal (short-side rallies speed this up)
  // spin of the big arc thrown by a perfect smash while sliding
 const GOLD=1,CHARGE=2,WIDE=4,FREEZE=8,SPLIT=16,SUDDEN=32,BOOST=64,SHIELD=128,DASH=256,STREAK=512,BOMB=1024,SHRINK=2048,POWERS=1|2|4|8|16|64|128|256|512|1024|2048;
 const DASHT=.14,DASHV=2.4,DASHCD=.3; // a dash lasts this long at this many times top speed (one per dash capsule held)
 // shield: one tile of the goal mouth, between the force field and the goal line
 const TILE=2*G/8,SHW=TILE*2.25,SH0=R-.1,SH1=R+.9;
 const thrust=p=>{const h=p.h,d=1.2+.5*p.pw;return h<.09?d*h/.09:h<.17?d:h<.32?d*(1-(h-.17)/.15):0};
-const half=p=>PH*(p.kw||1)*(p.wd>0?1.32:1)*(p.sk>0?.65:1)*(p.sh||1);
+const half=p=>PH*TN.width*(p.kw||1)*(p.wd>0?1.32:1)*(p.sk>0?.65:1)*(p.sh||1);
 // S.goal: points that win the match at once, 0 when only the clock ends it
 // S.tp: 0 everyone for themselves, else the seat that partners seat 0
 const team=(S,s)=>S.tp?(s==0||s==S.tp?0:1):s;
@@ -569,12 +580,12 @@ const SPEED=[['Slow',.75],['Normal',1.21],['Fast',1.35],['Turbo',1.6]],DROPS=[['
 // how much faster the match gets by its end (a match with no clock tops out after 90 seconds)
 const RAMP=[['Off',0],['Steady',1],['Strong',1.5]];
 // the speed goes up in 3 steps: a quarter, half and three quarters of the way through (30, 60 and 90 s when only points end the match)
-const progLin=S=>S.sd?1:Math.min(1,S.el/(S.len||120)),prog=S=>S.sd?1:Math.min(3,Math.floor(progLin(S)*4))/3,ramp=S=>RAMP[S.ru][1]*prog(S);
-const fast=S=>SPEED[S.sv][1];
+const progLin=S=>S.sd?1:Math.min(1,S.el/(S.len||120)),prog=S=>S.sd?1:Math.min(3,Math.floor(progLin(S)*4))/3,ramp=S=>RAMP[S.ru][1]*prog(S)*TN.ramp;
+const fast=S=>SPEED[S.sv][1]*TN.ball;
 // the fastest a ball may travel: charged shots get extra room above everything else
-const topV=(S,b)=>29*fast(S)*(b&&b.cg?1.18:1)*(b&&b.fi?1.15:1);
+const topV=(S,b)=>29*fast(S)*(b&&b.cg?1.18:1)*(b&&b.fi?TN.fire:1);
 // how fast the robots slide (15% up on all speeds since 1.4): 8% faster on Fast, 15% on Turbo, and up to 6% more as the match speeds up
-const mv=S=>1.15*[1,1,1.08,1.15][S.sv]*(1+(S.ru?.06*prog(S):0));
+const mv=S=>1.15*TN.rob*[1,1,1.08,1.15][S.sv]*(1+(S.ru?.06*prog(S):0));
 // last man standing: lm = seconds between knockouts (0 = normal match), ko = seats knocked out, du = seats tied for last in a duel (the first of them to let a goal in is out),
 // nx = when the next knockout comes, kn counts knockouts, ord = seats in the order they went out
 // characters: each seat plays one of the four robots (duplicates allowed). Perks were tuned in 3,000 CPU matches with random robot picks so each robot wins 24.4-26.1% (25% is even). With perks on, each robot has one small edge:
@@ -593,13 +604,13 @@ function doSplit(S,b,born,ev){b.spt=0;ev.push({k:'splitgo',x:b.x,z:b.z,s:b.l});f
 function capFree(S,x,z){const L=S.L;if(!L)return true;if(L.v==2&&L.bm.some(m=>Math.hypot(x-m[0],z-m[1])<BUMP+2))return false;if(L.v==2&&L.mg&&Math.hypot(x-L.mg.x,z-L.mg.z)<1.6)return false;if(L.v==3&&L.cr.some(c=>{const[a,l]=loopAt(c[0]);return c[2]>0&&Math.hypot(x-(L.or?l:a),z-(L.or?-a:l))<CRATE+1.7}))return false;return true}
 function capSpot(S){let x=0,z=0;for(let k=0;k<40;k++){const a=Math.random()*6.283,q=2.4+Math.random()*2.4;x=q*Math.cos(a);z=q*Math.sin(a);if(capFree(S,x,z))break}return[x,z]}
 const zapT=(S,s)=>[0,1,2,3].filter(i=>team(S,i)!=team(S,s)&&!(S.ko&&S.ko[i])&&!(S.p[i].sk>0||S.p[i].skd>0));
-function grab(S,b,born){const c=S.cp,s=b.l;S.cp=null;S.cn=S.el+(6+Math.random()*4)/pfq(S);let v=-1;
-  if(c.k==WIDE)S.p[s].wd=9;
-  if(c.k==BOOST)S.p[s].sb=9;
+function grab(S,b,born){const c=S.cp,s=b.l;S.cp=null;S.cn=S.el+(TN.capGap*.75+Math.random()*TN.capGap*.5)/pfq(S);let v=-1;
+  if(c.k==WIDE)S.p[s].wd=TN.wideT;
+  if(c.k==BOOST)S.p[s].sb=TN.boostT;
   if(c.k==DASH)S.p[s].dh=1;
-  if(c.k==SHIELD){S.p[s].st=10;S.p[s].sl=(Math.random()*2-1)*(G-SHW/2)}
-  if(c.k==FREEZE){const r=[0,1,2,3].filter(i=>team(S,i)!=team(S,s)&&!(S.ko&&S.ko[i])),m=Math.max(...r.map(i=>S.sc[i])),q=r.filter(i=>S.sc[i]==m);v=q[Math.random()*q.length|0];S.p[v].fz=2;S.p[v].ch=0}
-  if(c.k==BOMB){b.bc=8;b.spt=0}// this ball is now the bomb: it arms after 8 hits
+  if(c.k==SHIELD){S.p[s].st=TN.shieldT;S.p[s].sl=(Math.random()*2-1)*(G-SHW/2)}
+  if(c.k==FREEZE){const r=[0,1,2,3].filter(i=>team(S,i)!=team(S,s)&&!(S.ko&&S.ko[i])),m=Math.max(...r.map(i=>S.sc[i])),q=r.filter(i=>S.sc[i]==m);v=q[Math.random()*q.length|0];S.p[v].fz=TN.freezeT;S.p[v].ch=0}
+  if(c.k==BOMB){b.bc=TN.bombN;b.spt=0}// this ball is now the bomb: it arms after TN.bombN hits
   if(c.k==SHRINK){const r=zapT(S,s),m=Math.max(...r.map(i=>S.sc[i])),q=r.filter(i=>S.sc[i]==m);v=q[Math.random()*q.length|0];S.p[v].skd=.5}
   if(c.k==SPLIT)b.spt=SPLT;// the ball flashes and swells for SPLT seconds, then splits
   S.pk={n:S.pk.n+1,k:c.k,s,v,x:c.x,z:c.z}}
@@ -624,16 +635,16 @@ function shot(S,s,l,off,vl,sp,pv,sm,perf,pw,mul=1,hd=0,lt=.5){const f=fast(S)*(1
   // a smash at a neighbor's far side while holding toward it (or a perfect one) bends round in a big curve
   const fd=Math.min((2*PL-BR)/Math.cos(aim),(PL-BR-l*Math.sign(aim))/Math.max(.05,Math.sin(Math.abs(aim)))),farC=sm&&fd>=13&&Math.abs(aim)>.45&&(perf||hd*aim>.3||pw>.3);
   // the widest arc in the game: only these get the "Big arc!" call when they score
-  let k=farC?Math.sign(aim)*BIG*(perf||pw>.5?.95:.85):1.05*(perf?(Math.sign(sl)||Math.sign(aim)||1)*Math.max(BIG*.3,Math.abs(sl)**1.3*.12*1.15):sm&&pw>.5?(Math.sign(sl)||Math.sign(aim)||1)*BIG*pw*.85:Math.sign(sl)*Math.abs(sl)**1.3*(sm?.12:.05));const D=Math.min((2*PL-BR)/Math.cos(aim),(PL-BR-l*Math.sign(aim))/Math.max(.05,Math.sin(Math.abs(aim)))),h=k*16*(1-Math.exp(-D/32)),g=Math.sign(aim)||1;let a=cl(aim-h,lo,hi);
+  let k=TN.curve*(farC?Math.sign(aim)*BIG*(perf||pw>.5?.95:.85):1.05*(perf?(Math.sign(sl)||Math.sign(aim)||1)*Math.max(BIG*.3,Math.abs(sl)**1.3*.12*1.15):sm&&pw>.5?(Math.sign(sl)||Math.sign(aim)||1)*BIG*pw*.85:Math.sign(sl)*Math.abs(sl)**1.3*(sm?.12:.05)));const D=Math.min((2*PL-BR)/Math.cos(aim),(PL-BR-l*Math.sign(aim))/Math.max(.05,Math.sin(Math.abs(aim)))),h=k*16*(1-Math.exp(-D/32)),g=Math.sign(aim)||1;let a=cl(aim-h,lo,hi);
   if(h)k*=cl((aim-a)/h,0,1);
   // follow the first stretch of a smash past the player's own corner; if it would clip, launch further in and let the curve carry it round
   if(sm)for(let n=0;n<26;n++){let x=l*g,y=0,t=a*g,ok=true;for(let i=0;i<60&&x<G+1.5;i++){t+=k*g*.15;x+=Math.sin(t)*.15;y+=Math.cos(t)*.15;if(Math.hypot(Math.max(0,G-x),Math.max(0,y-(PL-BR-G)))<BR*1.06){ok=false;break}}if(ok)break;a-=g*.05}
   // a short trip to a goal gets a slower ball, so the defender always has a moment to react
-  const blk=Math.min(Math.max(sp,pace(S))*1.06+1.6,21*f)*mul,v=sm?cl(sp*1.33+4,15.7*f,21.6*f)*(1+.4*pw)*(perf?1.06:1)*mul:blk;
+  const blk=Math.min(Math.max(sp,pace(S))*1.06+1.6,21*f)*mul,v=sm?cl(sp*1.33+4,15.7*f,21.6*f)*(1+.4*pw)*(perf?1.06:1)*mul*TN.smash:blk;
   // a charged smash keeps most of its extra power even on a short trip
-  const bon=sm?1+.6*pw:1,cap=x=>D<13?Math.min(x,D/REACT*bon*Math.max(1,mul)):x;let out=cap(v);
+  const bon=sm?1+.6*pw:1,cap=x=>D<13?Math.min(x,D/TN.react*bon*Math.max(1,mul)):x;let out=cap(v);
   // a far-side shot into a neighbor's goal leaves them a moment to get across
-  if(D>=13&&Math.abs(aim)>.45)out=Math.min(out,D/FARREACT*bon*Math.max(1,mul));
+  if(D>=13&&Math.abs(aim)>.45)out=Math.min(out,D/TN.far*bon*Math.max(1,mul));
   // a smash never comes off slower than a plain block would from the same spot
   if(sm)out=Math.max(out,Math.min(v,cap(blk)*1.1));
   // no touch takes pace off the ball (a hit keeps all of it, a block 97%) unless the goal is right next to it
@@ -669,9 +680,9 @@ const FIREAT=4,TFALL=2.6;// the junkyard tires take TFALL seconds to drop in and
 // the perfect hit that lights the fireball: the 4th in a row, after a streak of 3
 const PBW=1.75,PBV=3,BKMAX=2.6,BKV=4,BKR=.47,TIRECLR=.95+.7+.45,ARENA=['Factory','Ice Rink','Junkyard','Airport'],BELTZ=3.3,BELTW=.9,BELTX=3.2,BPER=4*3.2+2*Math.PI*3.3,CRATE=.6,BUMP=.95;
 function lvInit(v){const r=()=>Math.random();
-  if(v==1)return{v,fs:-1,ft:0,fn:40,nx:r()*4|0,fw:-1,bz:0,bn:25,bw:0,ca:[-1,0,0],cat:0,cnn:12,sb:null,sid:0};
-  if(v==2)return{v,bt:-9,bm:[[-3.2,-2.4],[3.1,2.5]],sn:20,sw:0,mg:{x:0,z:0,on:0,n:20,w:0},ty:null,tn:9};
-  if(v==3)return{v,bd:r()<.5?1:-1,or:0,fn:15,fw:0,rs:1,cr:[[2,0,1,0],[2+BPER/2,0,1,0]],pn:30,pa:0,pw:0,it:[],iid:0,lb:[],lh:[],ln:2+(r()*4|0),bo:[0,0,0,0]};return null}
+  if(v==1)return{v,fs:-1,ft:0,fn:TN.snapG,nx:r()*4|0,fw:-1,bz:0,bn:TN.blzG/1.4,bw:0,ca:[-1,0,0],cat:0,cnn:TN.canG,sb:null,sid:0};
+  if(v==2)return{v,bt:-9,bm:[[-3.2,-2.4],[3.1,2.5]],sn:TN.tireG,sw:0,mg:{x:0,z:0,on:0,n:TN.magG,w:0},ty:null,tn:9};
+  if(v==3)return{v,bd:r()<.5?1:-1,or:0,fn:TN.flipG,fw:0,rs:1,cr:[[2,0,1,0],[2+BPER/2,0,1,0]],pn:30,pa:0,pw:0,it:[],iid:0,lb:[],lh:[],ln:Math.round((2+(r()*4|0))*TN.lugGap/5),bo:[0,0,0,0]};return null}
 // where a point s along the baggage carousel is, and which way the loop runs there
 function loopAt(s){const L=BELTX,r=BELTZ,a0=2*L,a1=a0+Math.PI*r,a2=a1+2*L;s=(s%BPER+BPER)%BPER;
   if(s<a0)return[-L+s,-r,1,0];if(s<a1){const a=(s-a0)/r;return[L+r*Math.sin(a),-r*Math.cos(a),Math.cos(a),Math.sin(a)]}
@@ -680,23 +691,23 @@ function loopAt(s){const L=BELTX,r=BELTZ,a0=2*L,a1=a0+Math.PI*r,a2=a1+2*L;s=(s%B
 // a lob: high over the corner, low for the last stretch before it lands, then it rolls on until it bursts on a wall
 const SBARC=7,sbH=q=>{const u=Math.min(1,(q[6]||0)/SBARC);return .9+2.8*4*u*(1-u)},sbLow=q=>(q[6]||0)>SBARC-1;// a short hop over the corner block, then it rolls low across the arena, knocking balls and robots
 const SBAIM=.24,/* how far off the corner-to-middle line a snowball may go: any further and it would cross a goal zone before the middle */SWW=2*Math.PI/3,SWP=Math.PI/2*.1,SWF=2*Math.PI/1.2*1.5;// sweep: 10% of a 90 degree field of fire, one and a half swings during the 1.2 s aim
-const CANN=[[12.4,12.4],[-12.4,12.4],[-12.4,-12.4],[12.4,-12.4]],SBR=.75,SBV=14.95;const robotAt=(S,s)=>{const p=S.p[s],o=PL+2.1+(p.bk||0);return s==0?[p.x,o]:s==1?[p.x,-o]:s==2?[-o,p.x]:[o,p.x]};
+const CANN=[[12.4,12.4],[-12.4,12.4],[-12.4,-12.4],[12.4,-12.4]],SBR=.75;const robotAt=(S,s)=>{const p=S.p[s],o=PL+2.1+(p.bk||0);return s==0?[p.x,o]:s==1?[p.x,-o]:s==2?[-o,p.x]:[o,p.x]};
 function lvSpots(tz){for(let k=0;k<60;k++){const a=Math.random()*6.283,q=2.3+Math.random()*2.64,b=a+.75+Math.random()*2.39,u=2.3+Math.random()*2.64,p=[[q*Math.cos(a),q*Math.sin(a)],[u*Math.cos(b),u*Math.sin(b)]];if(Math.hypot(p[0][0]-p[1][0],p[0][1]-p[1][1])>2.6&&(tz==null||p.every(m=>Math.abs(m[1]-tz)>TIRECLR)))return p}return[[-3.2,-2.4],[3.1,2.5]]}
 function lvStep(S,dt,auth,ev){const L=S.L,el=S.el;if(!L)return;
   if(L.v==1){if(L.fs>=0&&(L.ft-=dt)<=0)L.fs=-1;
-    if(auth&&el>=L.fn){L.fs=L.nx;L.ft=4;L.fn=el+40;const a=[0,1,2,3].filter(i=>!(S.ko&&S.ko[i]));L.nx=a[Math.random()*a.length|0];ev.push({k:'snap',s:L.fs})}
+    if(auth&&el>=L.fn){L.fs=L.nx;L.ft=TN.snapT;L.fn=el+TN.snapG;const a=[0,1,2,3].filter(i=>!(S.ko&&S.ko[i]));L.nx=a[Math.random()*a.length|0];ev.push({k:'snap',s:L.fs})}
     if(auth)L.fw=L.fn-el<1.6?L.nx:-1;
-    if(L.bz>0)L.bz=Math.max(0,L.bz-dt);if(auth&&el>=L.bn){L.bz=7;L.bn=el+35;ev.push({k:'blizzard'})}if(auth)L.bw=L.bn-el<2?1:0;if(auth&&!L.sb&&L.ca[0]<0&&el>=L.cnn){L.cnn=el+12;if(!(S.len&&S.t<3)){let c=Math.random()*4|0;if(c===L.lc)c=(c+1+(Math.random()*3|0))%4;L.lc=c;const[ox,oz]=CANN[c],a=Math.atan2(-oz,-ox)+(Math.random()*2-1)*SBAIM,D=Math.hypot(ox,oz),t=[ox+Math.cos(a)*D,oz+Math.sin(a)*D],ts=-1;L.ca=[c,t[0],t[1],Math.random()*6.283];L.cs2=ts;L.cat=1.2;ev.push({k:'aim',c})}}
+    if(L.bz>0)L.bz=Math.max(0,L.bz-dt);if(auth&&el>=L.bn){L.bz=7;L.bn=el+TN.blzG;ev.push({k:'blizzard'})}if(auth)L.bw=L.bn-el<2?1:0;if(auth&&!L.sb&&L.ca[0]<0&&el>=L.cnn){L.cnn=el+TN.canG;if(!(S.len&&S.t<3)){let c=Math.random()*4|0;if(c===L.lc)c=(c+1+(Math.random()*3|0))%4;L.lc=c;const[ox,oz]=CANN[c],a=Math.atan2(-oz,-ox)+(Math.random()*2-1)*SBAIM,D=Math.hypot(ox,oz),t=[ox+Math.cos(a)*D,oz+Math.sin(a)*D],ts=-1;L.ca=[c,t[0],t[1],Math.random()*6.283];L.cs2=ts;L.cat=1.2;ev.push({k:'aim',c})}}
     if(L.ca[0]>=0){L.cat-=dt;if(L.cat<=0&&auth){let[c,tx,tz]=L.ca;const[cx,cz]=CANN[c];{const sw=SWP*Math.sin(el*SWW+c*1.7),mid=Math.atan2(-cz,-cx),off=Math.atan2(tz-cz,tx-cx)+sw-mid,a0=mid+cl(Math.atan2(Math.sin(off),Math.cos(off)),-SBAIM,SBAIM),dd=Math.hypot(tx-cx,tz-cz);tx=cx+Math.cos(a0)*dd;tz=cz+Math.sin(a0)*dd}const d=Math.hypot(tx-cx,tz-cz)||1;L.sid=(L.sid+1)%1000;L.sb=[cx,cz,(tx-cx)/d,(tz-cz)/d,L.sid,d,0,L.cs2];L.cs2=-1;L.ca=[-1,0,0];ev.push({k:'cannon',c,x:cx,z:cz})}}
-    if(L.sb){const q=L.sb;q[0]+=q[2]*SBV*dt;q[1]+=q[3]*SBV*dt;q[6]=(q[6]||0)+SBV*dt;const low=sbLow(q);if(auth&&low){L.sh=L.sh||[];for(let s=0;s<4;s++){if(S.ko&&S.ko[s]||L.sh[s]===q[4])continue;const r=robotAt(S,s);if(Math.hypot(r[0]-q[0],r[1]-q[1])<SBR+1.2){L.sh[s]=q[4];S.p[s].fz=Math.max(S.p[s].fz,.6);S.p[s].ch=0;ev.push({k:'sbhit',s,x:r[0],z:r[1]})}}}if(q[6]>=SBARC&&auth){const ax=Math.abs(q[0]),az=Math.abs(q[1]);if((ax>G+.1&&az>G+.1)||Math.max(ax,az)>R+5.4){ev.push({k:'sbpop',x:q[0],z:q[1]});L.sb=null}}else if(Math.hypot(q[0],q[1])>26)L.sb=null}}
-  else if(L.v==2){const nearEnd=S.len&&S.t<4;if(auth&&el>=L.sn){if(!nearEnd){L.bm=lvSpots(L.ty?L.ty[1]:null);L.bt=el;ev.push({k:'shake'});if(S.cp&&!capFree(S,S.cp.x,S.cp.z)){[S.cp.x,S.cp.z]=capSpot(S)}}L.sn=el+20}if(auth)L.sw=L.sn-el<1&&!nearEnd?1:0;
-    const m=L.mg;if(auth){if(m.tx==null||Math.hypot(m.tx-m.x,m.tz-m.z)<.5){const a=Math.random()*6.283,r=Math.random()*5;m.tx=r*Math.cos(a);m.tz=r*Math.sin(a);m.sp=1.4+Math.random()*2}const dx=m.tx-m.x,dz=m.tz-m.z,d=Math.hypot(dx,dz)||1,go=m.sp*Math.min(1,d/1.2),e=Math.min(1,dt*2.5);/* it swings up to speed and eases off, with no sharp turns */m.vx=(m.vx||0)+(dx/d*go-(m.vx||0))*e;m.vz=(m.vz||0)+(dz/d*go-(m.vz||0))*e;m.x+=m.vx*dt;m.z+=m.vz*dt}if(auth&&el>=m.n){m.on=4;m.n=el+20;ev.push({k:'magnet'})}
+    if(L.sb){const q=L.sb;q[0]+=q[2]*TN.sbV*dt;q[1]+=q[3]*TN.sbV*dt;q[6]=(q[6]||0)+TN.sbV*dt;const low=sbLow(q);if(auth&&low){L.sh=L.sh||[];for(let s=0;s<4;s++){if(S.ko&&S.ko[s]||L.sh[s]===q[4])continue;const r=robotAt(S,s);if(Math.hypot(r[0]-q[0],r[1]-q[1])<SBR+1.2){L.sh[s]=q[4];S.p[s].fz=Math.max(S.p[s].fz,TN.sbStun);S.p[s].ch=0;ev.push({k:'sbhit',s,x:r[0],z:r[1]})}}}if(q[6]>=SBARC&&auth){const ax=Math.abs(q[0]),az=Math.abs(q[1]);if((ax>G+.1&&az>G+.1)||Math.max(ax,az)>R+5.4){ev.push({k:'sbpop',x:q[0],z:q[1]});L.sb=null}}else if(Math.hypot(q[0],q[1])>26)L.sb=null}}
+  else if(L.v==2){const nearEnd=S.len&&S.t<4;if(auth&&el>=L.sn){if(!nearEnd){L.bm=lvSpots(L.ty?L.ty[1]:null);L.bt=el;ev.push({k:'shake'});if(S.cp&&!capFree(S,S.cp.x,S.cp.z)){[S.cp.x,S.cp.z]=capSpot(S)}}L.sn=el+TN.tireG}if(auth)L.sw=L.sn-el<1&&!nearEnd?1:0;
+    const m=L.mg;if(auth){if(m.tx==null||Math.hypot(m.tx-m.x,m.tz-m.z)<.5){const a=Math.random()*6.283,r=Math.random()*5;m.tx=r*Math.cos(a);m.tz=r*Math.sin(a);m.sp=1.4+Math.random()*2}const dx=m.tx-m.x,dz=m.tz-m.z,d=Math.hypot(dx,dz)||1,go=m.sp*Math.min(1,d/1.2),e=Math.min(1,dt*2.5);/* it swings up to speed and eases off, with no sharp turns */m.vx=(m.vx||0)+(dx/d*go-(m.vx||0))*e;m.vz=(m.vz||0)+(dz/d*go-(m.vz||0))*e;m.x+=m.vx*dt;m.z+=m.vz*dt}if(auth&&el>=m.n){m.on=TN.magT;m.n=el+TN.magG;ev.push({k:'magnet'})}
     if(m.on>0){m.on-=dt;if(m.on<=0){m.on=0;if(auth)for(const b of S.b)if(b.mh){b.mh=0;const a=Math.random()*6.283,sp=Math.max(pace(S)*1.15,9,b.fi?b.fsp||0:0);/* a flaming ball leaves as fast as it was hit */b.vx=Math.cos(a)*sp;b.vz=Math.sin(a)*sp;b.w=0;b.k=0;ev.push({k:'fling',x:b.x,z:b.z})}}}
     if(auth)m.w=m.n-el<1.2?1:0;
     if(false){// the rolling bonus tire is retired
 const d=Math.random()<.5?1:-1;let z=null;for(let k=0;k<30&&z==null;k++){const q=(Math.random()<.5?-1:1)*(2.2+Math.random()*2.6);if(L.bm.every(m=>Math.abs(m[1]-q)>TIRECLR))z=q}if(z==null)L.tn=el+2;else L.ty=[-d*6.6,z,d*3]}
     if(L.ty){L.ty[0]+=L.ty[2]*dt;if(Math.abs(L.ty[0])>6.9&&L.ty[0]*L.ty[2]>0){L.ty=null;L.tn=el+8+Math.random()*6}}}
-  else if(L.v==3){if(auth&&el>=L.fn){L.or^=1;if(!L.or)L.bd=-L.bd;L.fn=el+15;ev.push({k:'flip'})}
+  else if(L.v==3){if(auth&&el>=L.fn){L.or^=1;if(!L.or)L.bd=-L.bd;L.fn=el+TN.flipG;ev.push({k:'flip'})}
     if(L.pa>0)L.pa=Math.max(0,L.pa-dt);if(auth&&el>=L.pn){L.pa=15;L.pn+=30;ev.push({k:'pbelt'})}if(auth)L.pw=L.pn-el<1.5||(L.pa>0&&L.pa<2)?1:0;if(auth){L.fw=L.fn-el<2?1:0;L.rs=S.len&&S.t<20&&S.t>0?2:1}
     for(const c of L.cr){if(c[2]<=0){c[3]-=dt;if(c[3]<=0&&auth){// a new case drops onto a random spot, clear of the other one
           let q=Math.random()*BPER;for(let k=0;k<30&&L.cr.some(o=>o!==c&&o[2]>0&&Math.min((q-o[0]+BPER)%BPER,(o[0]-q+BPER)%BPER)<7);k++)q=Math.random()*BPER;c[0]=q;c[2]=1}}
@@ -705,36 +716,37 @@ function lvBall(S,b,dt,auth,ev){const L=S.L;
   if(L.v==1){const q=L.sb;if(q&&auth&&sbLow(q)&&b.sbi!==q[4]&&Math.hypot(b.x-q[0],b.z-q[1])<SBR+BR){b.sbi=q[4];const sp=Math.hypot(b.vx,b.vz)||pace(S),ux=b.vx/sp,uz=b.vz/sp,nx=q[2]*2+ux,nz=q[3]*2+uz,nd=Math.hypot(nx,nz)||1;b.vx=nx/nd*sp;b.vz=nz/nd*sp;b.w=0;ev.push({k:'sbball',x:b.x,z:b.z})}}
   else if(L.v==2){if(S.el-(L.bt??-9)>TFALL)for(const m of L.bm){const dx=b.x-m[0],dz=b.z-m[1],d=Math.hypot(dx,dz);if(d<BR+BUMP&&d>1e-6){const nx=dx/d,nz=dz/d,vn=b.vx*nx+b.vz*nz;b.x+=nx*(BR+BUMP-d);b.z+=nz*(BR+BUMP-d);
       if(vn<0){b.vx-=1.9*vn*nx;b.vz-=1.9*vn*nz;b.w*=.5;if(auth){const t=(Math.random()-.5)*.7,c=Math.cos(t),s=Math.sin(t),rx=b.vx*c-b.vz*s,rz=b.vx*s+b.vz*c;if(rx*nx+rz*nz>0){b.vx=rx;b.vz=rz}}ev.push({k:'tirehit',x:b.x,z:b.z,i:L.bm.indexOf(m)})}}}
-    const g=L.mg;if(g.on>0){const dx=g.x-b.x,dz=g.z-b.z,d=Math.hypot(dx,dz);if(b.mh||d<.9){b.mh=1;const e=Math.min(1,dt*14);b.x+=(g.x+(b.i%3-1)*.35-b.x)*e;b.z+=(g.z+((b.i>>1)%3-1)*.35-b.z)*e;b.vx=b.vz=0}else if(d<3.8){const a=90*(1-d/5.4)*dt;b.vx+=dx/d*a;b.vz+=dz/d*a}}
+    const g=L.mg;if(g.on>0){const dx=g.x-b.x,dz=g.z-b.z,d=Math.hypot(dx,dz);if(b.mh||d<.9){b.mh=1;const e=Math.min(1,dt*14);b.x+=(g.x+(b.i%3-1)*.35-b.x)*e;b.z+=(g.z+((b.i>>1)%3-1)*.35-b.z)*e;b.vx=b.vz=0}else if(d<3.8){const a=90*TN.magF*(1-d/5.4)*dt;b.vx+=dx/d*a;b.vz+=dz/d*a}}
     if(L.ty&&auth&&b.l>=0&&Math.hypot(b.x-L.ty[0],b.z-L.ty[1])<BR+.7){score(S,b.l,1);S.st[b.l][0]++;ev.push({k:'tire',s:b.l,x:L.ty[0],z:L.ty[1]});L.ty=null;L.tn=S.el+9+Math.random()*5;
       const top=tops(S);if(S.goal&&S.sc[top[0]]>=S.goal){S.ph='over';S.win=top}}}
   else if(L.v==3){const al=L.or?-b.z:b.x,ln=L.or?b.x:b.z,ex=Math.abs(al)-BELTX;let off,tx,tz;
     if(ex<=0){off=Math.abs(ln)-BELTZ;tx=ln<0?1:-1;tz=0}else{const rx=Math.sign(al)*ex,d=Math.hypot(rx,ln)||1;off=d-BELTZ;tx=-ln/d;tz=rx/d}
-    if(Math.abs(off)<BELTW){const a=L.bd*14*L.rs*dt;b.vx+=a*(L.or?tz:tx);b.vz+=a*(L.or?-tx:tz)}
+    if(Math.abs(off)<BELTW){const a=L.bd*14*TN.belt*L.rs*dt;b.vx+=a*(L.or?tz:tx);b.vz+=a*(L.or?-tx:tz)}
     for(const c of L.cr){if(c[2]<=0)continue;const[pa,pl]=loopAt(c[0]),cx=L.or?pl:pa,cz=L.or?-pa:pl,dx=b.x-cx,dz=b.z-cz,qx=cl(dx,-CRATE,CRATE),qz=cl(dz,-CRATE,CRATE);let ex=dx-qx,ez=dz-qz,d=Math.hypot(ex,ez);
       if(d<BR){if(d<1e-6){if(Math.abs(dx)>Math.abs(dz)){ex=Math.sign(dx)||1;ez=0}else{ex=0;ez=Math.sign(dz)||1}d=0}const nx=d?ex/d:ex,nz=d?ez/d:ez,vn=b.vx*nx+b.vz*nz;b.x+=nx*(BR-d);b.z+=nz*(BR-d);
         if(vn<0){b.vx-=1.9*vn*nx;b.vz-=1.9*vn*nz;b.w*=.5;if(auth){lugBurst(S,c,ev);ev.push({k:'crate',x:b.x,z:b.z})}}}}lugBall(S,b,dt,ev)}}
 /* airport luggage: a suitcase that is hit bursts, and one surprise comes out. Most hold only clothes, an umbrella or underwear; now and then one touches the play, with at most LUGMAX of those out at once.
    q: k kind, i id, x z where, t seconds left, vx vz speed, a angle, s the robot wearing it, or 1 once the cat is leaving */
-const CAT=1,BOWL=2,CLOTHES=3,BROLLY=4,MIST=5,LBOMB=6,DRYER=7,PANTS=8,LUGT=[0,10,14,5,5,6,5,8,7],LUGMAX=2,MISTR=3.1,BOOMR=5,BWR=.95,LBR=.7,DRYR=6.8,BOOMSTUN=3,BOWLSTUN=2;
+const CAT=1,BOWL=2,CLOTHES=3,BROLLY=4,MIST=5,LBOMB=6,DRYER=7,PANTS=8,LUGT=[0,TN.catT+4,14,5,5,TN.mistT,5,TN.dryT,7],LUGMAX=2,MISTR=3.1,BOOMR=5,BWR=.95,LBR=.7,DRYR=6.8;
 const lugLive=k=>k==CAT||k==BOWL||k==MIST||k==LBOMB||k==DRYER;
 const inMist=(S,b)=>!!(S.L&&S.L.it&&S.L.it.some(q=>q.k==MIST&&q.t<LUGT[MIST]-.4&&Math.hypot(b.x-q.x,b.z-q.z)<MISTR));
+const lugSet=a=>a.flatMap(k=>Array(TN['s'+k]).fill(k));
 function lugOpen(S,x,z){const L=S.L,busy=L.it.filter(q=>lugLive(q.k)).length>=LUGMAX,R1=()=>Math.random();if(L.it.length>7)return;
   // most cases just poof, others hold clothes, an umbrella or underwear; one that touches the play turns up after every 4 to 6 of those. Each set comes up in full before any repeats
-  const live=!busy&&L.ln<=0,pick=(n,a)=>{if(!L[n].length)L[n]=a.map(k=>[R1(),k]).sort((x,y)=>x[0]-y[0]).map(x=>x[1]);return L[n].pop()};L.ln=live?4+(R1()*3|0):L.ln-1;
-  const k=live?pick('lb',[CAT,BOWL,MIST,LBOMB,DRYER]):pick('lh',[0,0,0,0,0,0,0,CLOTHES,BROLLY,PANTS]);
+  const live=!busy&&L.ln<=0,pick=(n,a)=>{if(!L[n].length)L[n]=a.map(k=>[R1(),k]).sort((x,y)=>x[0]-y[0]).map(x=>x[1]);return L[n].pop()};L.ln=live?TN.lugGap-1+(R1()*3|0):L.ln-1;
+  const k=live?pick('lb',lugSet([CAT,BOWL,MIST,LBOMB,DRYER])):pick('lh',lugSet([0,CLOTHES,BROLLY,PANTS]));
   if(!k||k==CLOTHES&&S.el<10)return;// an empty one just poofs and is gone, and no clothes fly in a round's first seconds
   const q={k,i:L.iid=(L.iid%9999)+1,x,z,t:LUGT[k],vx:0,vz:0,a:R1()*6.283,s:-1,hk:0},al=[0,1,2,3].filter(i=>!(S.ko&&S.ko[i]));
-  if(k==CAT){q.s=0;q.left=5+R1()*2}
-  if(k==BOWL){const s=al[R1()*al.length|0],r=robotAt(S,s),d=Math.hypot(r[0]-x,r[1]-z)||1;q.vx=(r[0]-x)/d*4.8;q.vz=(r[1]-z)/d*4.8}
+  if(k==CAT){q.s=0;q.left=TN.catT-1+R1()*2}
+  if(k==BOWL){const s=al[R1()*al.length|0],r=robotAt(S,s),d=Math.hypot(r[0]-x,r[1]-z)||1;q.vx=(r[0]-x)/d*TN.bowlV;q.vz=(r[1]-z)/d*TN.bowlV}
   if(k==PANTS){let bd=1e9;for(const s of al){const r=robotAt(S,s),d=Math.hypot(r[0]-x,r[1]-z)+(L.it.some(o=>o.k==PANTS&&o.s==s)?99:0);if(d<bd){bd=d;q.s=s}}}
   L.it.push(q)}
-function lugBurst(S,c,ev,quiet){const L=S.L,[a,l]=loopAt(c[0]),x=L.or?l:a,z=L.or?-a:l;c[2]=0;c[3]=4;if(quiet)ev.push({k:'crate',x,z});lugOpen(S,x,z)}
+function lugBurst(S,c,ev,quiet){const L=S.L,[a,l]=loopAt(c[0]),x=L.or?l:a,z=L.or?-a:l;c[2]=0;c[3]=TN.crGap;if(quiet)ev.push({k:'crate',x,z});lugOpen(S,x,z)}
 // something round and heavy at q (radius r) shoves o (radius ro) aside; give is how much of the knock q takes itself
 function lugKnock(o,ro,q,r,give){const dx=o.x-q.x,dz=o.z-q.z,d=Math.hypot(dx,dz);if(d>=r+ro||d<1e-6)return false;const nx=dx/d,nz=dz/d,vn=(o.vx-q.vx)*nx+(o.vz-q.vz)*nz;o.x+=nx*(r+ro-d);o.z+=nz*(r+ro-d);if(vn>=0)return false;
   o.vx-=(1.95-give)*vn*nx;o.vz-=(1.95-give)*vn*nz;if(give){q.vx+=give*vn*nx;q.vz+=give*vn*nz;const v=Math.hypot(q.vx,q.vz);if(v>17){q.vx*=17/v;q.vz*=17/v}}return true}
 // the hair dryer: only what its air stream touches gets blown. The test follows the cone that is drawn: narrow at the nozzle, wide at DRYR
-function lugBlow(q,o,dt,cap){if(LUGT[DRYER]-q.t<.35)return;const dx=o.x-q.x,dz=o.z-q.z,d=Math.hypot(dx,dz),al=dx*Math.cos(q.a)+dz*Math.sin(q.a),side=Math.abs(dz*Math.cos(q.a)-dx*Math.sin(q.a));if(al<.9||al>DRYR+.3||side>.56+.42*Math.max(0,al-1.57)+.3)return;const f=520*(1-d/(DRYR*1.4))*dt;if(f<=0)return;o.vx+=dx/d*f;o.vz+=dz/d*f;const v=Math.hypot(o.vx,o.vz);if(v>cap){o.vx*=cap/v;o.vz*=cap/v}}
+function lugBlow(q,o,dt,cap){if(LUGT[DRYER]-q.t<.35)return;const dx=o.x-q.x,dz=o.z-q.z,d=Math.hypot(dx,dz),al=dx*Math.cos(q.a)+dz*Math.sin(q.a),side=Math.abs(dz*Math.cos(q.a)-dx*Math.sin(q.a));if(al<.9||al>DRYR+.3||side>.56+.42*Math.max(0,al-1.57)+.3)return;const f=520*TN.dryF*(1-d/(DRYR*1.4))*dt;if(f<=0)return;o.vx+=dx/d*f;o.vz+=dz/d*f;const v=Math.hypot(o.vx,o.vz);if(v>cap){o.vx*=cap/v;o.vz*=cap/v}}
 // anything resting on the belt rides it at the same pace as the suitcases, unless it is moving fast. loose: carried along without being drawn to the middle
 function lugRide(L,q,dt,loose){if(Math.hypot(q.vx,q.vz)>5)return;const al=L.or?-q.z:q.x,ln=L.or?q.x:q.z,ex=Math.abs(al)-BELTX;let off,tx,tz,na,nl;
   if(ex<=0){off=Math.abs(ln)-BELTZ;tx=ln<0?1:-1;tz=0;na=0;nl=ln<0?-1:1}else{const rx=Math.sign(al)*ex,d=Math.hypot(rx,ln)||1;off=d-BELTZ;tx=-ln/d;tz=rx/d;na=rx/d;nl=ln/d}
@@ -760,7 +772,7 @@ function lugStep(S,dt,auth,ev){const L=S.L;if(!L.it.length)return;const gone=new
         q.x+=q.vx*dt;q.z+=q.vz*dt}}
     else if(q.k==BOWL){q.x+=q.vx*dt;q.z+=q.vz*dt;if(Math.max(Math.abs(q.x),Math.abs(q.z))>22.5)gone.add(q);
       // only a ball that really runs into the robot knocks it over and stuns it; move out of the way and it rolls on by
-      if(auth)for(let s=0;s<4;s++){if(S.ko&&S.ko[s]||q.hk&1<<s)continue;const r=robotAt(S,s);if(Math.hypot(r[0]-q.x,r[1]-q.z)>BWR+.9)continue;const p=S.p[s];q.hk|=1<<s;p.stn=Math.max(p.stn||0,BOWLSTUN);p.ch=0;p.pc=p.ps=0;p.v=0;ev.push({k:'shove',s})}
+      if(auth)for(let s=0;s<4;s++){if(S.ko&&S.ko[s]||q.hk&1<<s)continue;const r=robotAt(S,s);if(Math.hypot(r[0]-q.x,r[1]-q.z)>BWR+.9)continue;const p=S.p[s];q.hk|=1<<s;p.stn=Math.max(p.stn||0,TN.bowlStun);p.ch=0;p.pc=p.ps=0;p.v=0;ev.push({k:'shove',s})}
       if(auth)for(const c of L.cr){if(c[2]<=0)continue;const[a,l]=loopAt(c[0]);if(Math.hypot(q.x-(L.or?l:a),q.z-(L.or?-a:l))<BWR+CRATE)boom.push(c)}
       for(const o of L.it)if(o.k==LBOMB)lugKnock(o,LBR,q,BWR,0)}
     else if(q.k==DRYER){q.a=(q.a+2.6*dt)%6.2832;for(const o of L.it)if(o.k==LBOMB)lugBlow(q,o,dt,17)}
@@ -775,7 +787,7 @@ function lugStep(S,dt,auth,ev){const L=S.L;if(!L.it.length)return;const gone=new
         if(!q.hk&&o+LBR>pl&&o-LBR<pl+.35&&Math.abs(l-p.x)<half(p)+LBR&&(vo>0||sm)){const v=sm?15+5*p.pw:Math.max(5,vo*.85),a=cl(cl((l-p.x)/half(p),-1,1)*.95+(p.hd||0)*.15,-1,1);setV(s,q,-v*Math.cos(a),v*Math.sin(a));setO(s,q,pl-LBR);q.hk=.2;if(sm)p.wh=0;ev.push({k:'lbhit',x:q.x,z:q.z,s,sm})}}
       if(auth&&q.t<=0){let who=0;
         for(const b of S.b){if(b.out||b.d>0)continue;const dx=b.x-q.x,dz=b.z-q.z;if(Math.hypot(dx,dz)>BOOMR+BR)continue;const h=Math.atan2(dz,dx)+(Math.random()-.5)*1.2,v=Math.min(topV(S,b),Math.max(Math.hypot(b.vx,b.vz),pace(S)*1.4));b.vx=Math.cos(h)*v;b.vz=Math.sin(h)*v;b.w=0;b.q=null;b.k=0}
-        for(let s=0;s<4;s++){if(S.ko&&S.ko[s])continue;const p=S.p[s],r=robotAt(S,s);if(Math.hypot(r[0]-q.x,r[1]-q.z)<BOOMR+.8){p.stn=Math.max(p.stn||0,BOOMSTUN);p.ch=0;p.pc=p.ps=0;who|=1<<s}}
+        for(let s=0;s<4;s++){if(S.ko&&S.ko[s])continue;const p=S.p[s],r=robotAt(S,s);if(Math.hypot(r[0]-q.x,r[1]-q.z)<BOOMR+.8){p.stn=Math.max(p.stn||0,TN.boomStun);p.ch=0;p.pc=p.ps=0;who|=1<<s}}
         L.bo=[L.bo[0]+1,q.x,q.z,who];gone.add(q);
         for(const c of L.cr){if(c[2]<=0)continue;const[a,l]=loopAt(c[0]);if(Math.hypot(q.x-(L.or?l:a),q.z-(L.or?-a:l))<BOOMR)boom.push(c)}}}
     if(q.k==BOWL||q.k==CAT&&q.s<100)lugRide(L,q,dt,1);else if(q.k==MIST||q.k==DRYER||q.k==BROLLY&&LUGT[BROLLY]-q.t<.75)lugRide(L,q,dt);
@@ -796,12 +808,12 @@ function lvTake(S,a){const n=x=>Number.isFinite(+x)?+x:0,seat=x=>Number.isIntege
     L.ty=Array.isArray(a[6])&&a[6].length==3?[cl(n(a[6][0]),-8,8),cl(n(a[6][1]),-6,6),cl(n(a[6][2]),-4,4)]:null}
   else{L.bd=n(a[1])<0?-1:1;L.fw=a[2]?1:0;L.rs=a[3]==2?2:1;L.fn=1e9;if(Array.isArray(a[4])&&a[4].length==2)L.cr=a[4].map((c,i)=>[cl(n(c&&c[0]),0,BPER),0,cl(n(c&&c[2])|0,0,1),cl(n(c&&c[3]),0,5)]);L.or=a[5]?1:0;L.pa=cl(n(a[6]),0,15);L.pw=a[7]?1:0;L.pn=1e9;lugTake(L,a[8],a[9])}}
 /* every match opens with each robot making its own entrance: the count lasts INTRO seconds, and the last INTRO_LOCK of them are in the normal view with everyone free to move */
-const INTRO_LEN=[0,6.8,4.4],INTRO_LOCK=[0,1.4,1.7],INTRO_WIDE=[0,.45,.25,0],INTRO_ORD=cs=>[0,1,2,3].sort((a,b)=>cs[a]-cs[b]||a-b),INTRO_AT=[0,1.35,2.7,4.05],GRIP1=[1,1,1],GRIPI=[.5,.045,.26],GRIPC=[.3,.025,.15],lvGrip=(S,s)=>S.lv==1?(S.L&&S.L.fs==s?GRIPC:GRIPI):GRIP1;
+const INTRO_LEN=[0,6.8,4.4],INTRO_LOCK=[0,1.4,1.7],INTRO_WIDE=[0,.45,.25,0],INTRO_ORD=cs=>[0,1,2,3].sort((a,b)=>cs[a]-cs[b]||a-b),INTRO_AT=[0,1.35,2.7,4.05],GRIP1=[1,1,1],GRIPI=[.5,.045,.26],GRIPC=[.3,.025,.15],lvGrip=(S,s)=>S.lv==1?(S.L&&S.L.fs==s?GRIPC:GRIPI).map(v=>Math.min(1,v*TN.grip)):GRIP1;
 function step(S,dt,inp,auth,ev){
   if(S.ph=='over')return;
   if(S.lv&&(!S.L||S.L.v!=S.lv))S.L=lvInit(S.lv);else if(!S.lv)S.L=null;
   for(let s=0;s<4;s++){const p=S.p[s],i=S.intro&&S.ph=='count'&&S.c>INTRO_LOCK[S.intro]?{}:inp[s]||{},ice=p.fz>0||p.stn>0;if(S.ko&&S.ko[s]){p.v=0;p.ch=0;continue}
-    p.sh=S.sd?cl(1.05-S.sd*.025,.35,1):1;p.fz=Math.max(0,p.fz-dt);p.wd=Math.max(0,p.wd-dt);p.stn=Math.max(0,(p.stn||0)-dt);p.sk=Math.max(0,(p.sk||0)-dt);if(p.skd>0&&(p.skd-=dt)<=0){p.skd=0;p.sk=9}p.sb=Math.max(0,(p.sb||0)-dt);p.st=Math.max(0,(p.st||0)-dt);const go=PV*mv(S)*(p.kv||1)*(p.sb>0?1.3:1);p.h=Math.min(9,p.h+dt);p.cd=Math.max(0,p.cd-dt);p.dc=Math.max(0,(p.dc||0)-dt);
+    p.sh=S.sd?cl(1.05-S.sd*.025,.35,1):1;p.fz=Math.max(0,p.fz-dt);p.wd=Math.max(0,p.wd-dt);p.stn=Math.max(0,(p.stn||0)-dt);p.sk=Math.max(0,(p.sk||0)-dt);if(p.skd>0&&(p.skd-=dt)<=0){p.skd=0;p.sk=TN.shrinkT}p.sb=Math.max(0,(p.sb||0)-dt);p.st=Math.max(0,(p.st||0)-dt);const go=PV*mv(S)*(p.kv||1)*(p.sb>0?TN.boostV:1);p.h=Math.min(9,p.h+dt);p.cd=Math.max(0,p.cd-dt);p.dc=Math.max(0,(p.dc||0)-dt);
     if(ice){p.v=0;p.ch=0}
     else if(i.abs!=null){p.x+=cl(i.abs-p.x,-go*1.4*dt,go*1.4*dt);p.v=i.v||0}
     else{if(i.d&&p.dh&&p.dc<=0&&S.ph!='over'){p.dh=0;p.ds=DASHT;p.dd=Math.sign(i.d);p.dc=DASHCD;ev.push({k:'dash',s})}
@@ -819,7 +831,7 @@ function step(S,dt,inp,auth,ev){
     if(p.wh&&p.h>=(p.pw>0?.3:.24)){p.wh=0;p.cd=Math.max(p.cd,.45);p.rc=.3;ev.push({k:'whiff',s})}
     // a tap hits at once; keeping the button down after that stores a charged shot, let go to fire it
     if(p.hb>0&&p.cd<=0){p.hb=0;p.h=Math.min(.15,p.bdp||0);p.sw=S.el-p.h;p.pw=0;p.ch=0;p.cd=.36;p.wh=1;p.np=i.np||0;ev.push({k:'swing',s})}
-    else if(S.op&CHARGE&&S.ph=='play'&&i.c&&p.h>.32){const a=p.ch;p.ch=Math.min(1,a+dt/.9);if(!a)ev.push({k:'charge',s});if(a<1&&p.ch>=1)ev.push({k:'full',s})}
+    else if(S.op&CHARGE&&S.ph=='play'&&i.c&&p.h>.32){const a=p.ch;p.ch=Math.min(1,a+dt/TN.chg);if(!a)ev.push({k:'charge',s});if(a<1&&p.ch>=1)ev.push({k:'full',s})}
     else if(!i.c&&p.ch>0){if(p.ch>.3){p.h=0;p.np=i.np||0;p.pw=.2+.8*p.ch;p.cd=.36;p.wh=1;ev.push({k:'swing',s})}p.ch=0}
     p.hb=Math.max(0,(p.hb||0)-dt)}
   if(S.ph=='count'){if(auth){S.c-=dt;if(S.c<=0)S.ph='play'}return}
@@ -828,11 +840,11 @@ function step(S,dt,inp,auth,ev){
   if(auth){S.sp-=dt;if(!S.b.length&&!(S.sd&&S.sd<1.7))S.sp=Math.min(S.sp,.25); // never leave the field empty
     const k=S.len?Math.min(1,S.len/60):1,[,first,gap]=DROPS[S.dr],e=S.el/k-first;
     const want=S.sd?1:Math.min(S.mx,e<0?1:2+Math.floor(e/gap));
-    if(S.sp<=0&&S.b.length<want){const gold=!S.sd&&S.op&GOLD&&S.el>=S.gn&&!S.b.some(b=>b.g)?1:0;if(gold)S.gn=S.el+Math.max(10,22*k);
+    if(S.sp<=0&&S.b.length<want){const gold=!S.sd&&S.op&GOLD&&S.el>=S.gn&&!S.b.some(b=>b.g)?1:0;if(gold)S.gn=S.el+Math.max(TN.gold/2.2,TN.gold*k);
       S.sp=S.dr>2?.5:.9;drop(S,gold);ev.push({k:gold?'gold':'drop'})}
-    const kinds=[WIDE,FREEZE,SPLIT,BOOST,SHIELD,DASH,BOMB,SHRINK].filter(q=>S.op&q&&(q!=SPLIT||S.mx>1&&S.b.length<S.mx)&&(q!=BOMB||!S.b.some(b=>b.bc!=null)));
+    const kinds=[WIDE,FREEZE,SPLIT,BOOST,SHIELD,DASH,BOMB,SHRINK].filter(q=>S.op&q&&TN['w'+q]>0&&(q!=SPLIT||S.mx>1&&S.b.length<S.mx)&&(q!=BOMB||!S.b.some(b=>b.bc!=null)));
     if(S.cp&&(S.cp.t-=dt)<=0){S.cp=null;S.cn=S.el+3/pfq(S)}
-    if(!S.cp&&!S.sd&&kinds.length&&S.el>=S.cn){const[x,z]=capSpot(S);S.cp={k:kinds[Math.random()*kinds.length|0],x,z,t:12};ev.push({k:'cap'})}}
+    if(!S.cp&&!S.sd&&kinds.length&&S.el>=S.cn){const[x,z]=capSpot(S);S.cp={k:wpick(kinds),x,z,t:TN.capStay};ev.push({k:'cap'})}}
   const base=pace(S),born=[];
   for(const b of S.b){
     if(b.d>0){b.d-=dt;continue}
@@ -849,16 +861,16 @@ function step(S,dt,inp,auth,ev){
       if(!d){if(ax<az)dx=-1;else dz=-1;d=1;if(ax<az)b.x=ux*G;else b.z=uz*G;d=1e-6;dx*=d;dz*=d}
       if(d<BR){const nx=dx/d*ux,nz=dz/d*uz,vn=b.vx*nx+b.vz*nz;b.x+=nx*(BR-d);b.z+=nz*(BR-d);
         if(vn<0){// a plain wall: mirror bounce, a little energy lost, spin mostly gone. A curving ball sometimes swings back round the rival instead
-          const ix=b.vx,iz=b.vz,iv=Math.hypot(ix,iz),c=auth&&Math.abs(b.w)>CURVED&&Math.random()<REBOUND?around(S,b,ix,iz,ux,uz):null;
+          const ix=b.vx,iz=b.vz,iv=Math.hypot(ix,iz),c=auth&&Math.abs(b.w)>CURVED&&Math.random()<TN.swing?around(S,b,ix,iz,ux,uz):null;
           b.vx-=1.9*vn*nx;b.vz-=1.9*vn*nz;b.w*=.4;b.pc=(b.pc|0)+1;
           // corners don't always send the ball straight back out: turn it up to about 20 degrees either way, keeping it moving away from the wedge
-          if(auth&&!c){const t=(Math.random()-.5)*.7,cs=Math.cos(t),sn=Math.sin(t),rx=b.vx*cs-b.vz*sn,rz=b.vx*sn+b.vz*cs;if((rx*nx+rz*nz)>.35*Math.hypot(rx,rz)){b.vx=rx;b.vz=rz}}if(c){const ov=Math.hypot(b.vx,b.vz);b.vx=Math.cos(c.h)*ov;b.vz=Math.sin(c.h)*ov;b.w=c.w}b.vx*=CORNER;b.vz*=CORNER;if(c){b.vx*=.9;b.vz*=.9}if(c&&b.l>=0){S.st[b.l][5]++;b.tr=2}if(Math.max(ax,az)<PL+BR)ev.push({k:'post',x:b.x,z:b.z,px:ux*R,pz:uz*R})}}}
+          if(auth&&!c){const t=(Math.random()-.5)*.7,cs=Math.cos(t),sn=Math.sin(t),rx=b.vx*cs-b.vz*sn,rz=b.vx*sn+b.vz*cs;if((rx*nx+rz*nz)>.35*Math.hypot(rx,rz)){b.vx=rx;b.vz=rz}}if(c){const ov=Math.hypot(b.vx,b.vz);b.vx=Math.cos(c.h)*ov;b.vz=Math.sin(c.h)*ov;b.w=c.w}b.vx*=TN.corner;b.vz*=TN.corner;if(c){b.vx*=.9;b.vz*=.9}if(c&&b.l>=0){S.st[b.l][5]++;b.tr=2}if(Math.max(ax,az)<PL+BR)ev.push({k:'post',x:b.x,z:b.z,px:ux*R,pz:uz*R})}}}
     for(let s=0;s<4;s++){const p=S.p[s],o=getO(s,b);if(o<PL-3)continue;
       if(S.ko&&S.ko[s]){const vo=velO(s,b);if(o+BR>R-.18&&vo>0){setO(s,b,R-.18-BR);let vl=velL(s,b),vb=-vo;
         // two walls facing each other: never bounce straight back, or the ball would shuttle between them for ever
         if(S.ko[s^1]){const sp=Math.hypot(vo,vl),m=sp*.55;if(Math.abs(vl)<m){vl=(Math.sign(vl)||(Math.random()<.5?-1:1))*m;vb=-Math.sqrt(Math.max(0,sp*sp-vl*vl))}}
         setV(s,b,vb,vl);b.w*=.5;ev.push({k:'post',x:b.x,z:b.z})}continue}
-      const pl=PL-thrust(p)+(p.bk||0),l=getL(s,b),sm=p.h<(p.pw>0?.3:.24),vo=velO(s,b),ph=half(p),perf=sm&&p.h<PERF&&!p.np;
+      const pl=PL-thrust(p)+(p.bk||0),l=getL(s,b),sm=p.h<(p.pw>0?.3:.24),vo=velO(s,b),ph=half(p),perf=sm&&p.h<TN.perf&&!p.np;
       if(p.st>0&&o+BR>SH0&&o-BR<SH1&&Math.abs(l-p.sl)<SHW/2+BR){const dl=l-cl(l,p.sl-SHW/2,p.sl+SHW/2),dO=o-cl(o,SH0,SH1),d=Math.hypot(dl,dO);
         if(d<BR&&d>1e-6){const nl=dl/d,no=dO/d,vl=velL(s,b),vn=vo*no+vl*nl;if(vn<0){setV(s,b,vo-1.9*vn*no,vl-1.9*vn*nl);b.w*=.4;b.sh=s;p.st=0;ev.push({k:'shield',s,x:b.x,z:b.z})}}
         else if(!d){setV(s,b,-Math.abs(vo),velL(s,b));b.sh=s;p.st=0}}
@@ -868,7 +880,7 @@ function step(S,dt,inp,auth,ev){
       if(b.q&&b.l==s&&p.h<.03+(p.bdp||0)&&p.sw-b.bt>.005&&p.sw-b.bt<.12){const q=shot(S,s,...b.q,p.v,true,false,p.pw,p.kh||1,p.hd||0,1);q.w*=p.kc||1;p.ps=0;p.pc=0;p.wh=0;b.q=null;b.fi=0;b.w=q.w;setV(s,b,-q.sp*Math.cos(q.a),q.sp*Math.sin(q.a));b.k=.15;b.f=p.pw>0?2:1;b.rc=(b.rc|0)+1;ev.push({k:'hit',s,sm:true,perf:false,pw:p.pw,x:b.x,z:b.z,rc:b.rc,i:b.i});continue}
       if(o+BR>pl&&o-BR<pl+.35&&Math.abs(l-p.x)<ph+BR+.15&&!(b.k>0&&b.l==s)&&(vo>0||sm)){
         if(b.bc===0){// an armed bomb: whoever touches it is blown up
-          b.out=1;if(auth){p.stn=4;p.ch=0;p.pc=p.ps=0;const n=(S.bx?S.bx.n:0)+1;S.bx={n,s,x:b.x,z:b.z}}break}
+          b.out=1;if(auth){p.stn=TN.bombStun;p.ch=0;p.pc=p.ps=0;const n=(S.bx?S.bx.n:0)+1;S.bx={n,s,x:b.x,z:b.z}}break}
         if(b.bc>0){b.bc--;if(!b.bc&&auth)ev.push({k:'armed',x:b.x,z:b.z})}
         const hitAt=[l,cl((l-p.x)/ph,-1,1),velL(s,b),Math.hypot(b.vx,b.vz)];
         // two neighbors trading shots off the ends nearest each other: each exchange is a bit faster
@@ -877,7 +889,7 @@ function step(S,dt,inp,auth,ev){
         // fireball: after 3 perfect hits in a row, each further perfect hit sets the ball on fire (15% faster, 15% more curve) until a perfect is missed
         const fire=perf&&p.pc>=FIREAT;
         // a whiffed swing leaves a short recovery where blocks come off weaker
-        const mul=(1+RALLY*Math.min(b.rs||0,7))*(perf?1+.05*((p.ps||1)-1):1)*(!sm&&p.rc>0?.88:1)*(sm?p.kh||1:1)*(fire?1.15:1);
+        const mul=(1+TN.rally*Math.min(b.rs||0,7))*(perf?1+.05*((p.ps||1)-1):1)*(!sm&&p.rc>0?.88:1)*(sm?p.kh||1:1)*(fire?TN.fire:1);
         const q=shot(S,s,...hitAt,p.v,sm,perf,p.pw,mul,p.hd||0,sm?1-cl(p.h/.24,0,1):.5);q.w*=(p.kc||1)*(fire?1.15:1);b.q=sm?null:hitAt;b.bt=S.el;if(sm)p.wh=0;
         const ptr=b.tr|0;if(vo>0)S.st[s][2]++;if(perf)S.st[s][3]++;b.tr=0;if(q.wide)S.st[s][4]++;if(q.wide||Math.abs(q.w)>.7)b.tr=1;// a big arc, or any strongly curving shot
         b.f=sm?p.pw>0||perf?2:1:0;b.cg=sm&&p.pw>0;b.fi=fire?1:0;const qs=Math.min(q.sp,topV(S,b));if(fire)b.fsp=qs;b.w=q.w;setV(s,b,-qs*Math.cos(q.a),qs*Math.sin(q.a));setO(s,b,pl-BR);b.l=s;b.k=.15;b.tt=S.el;b.rc=(b.rc|0)+1;
@@ -897,7 +909,7 @@ function step(S,dt,inp,auth,ev){
       else{S.ph='over';S.win=top}}}
 }
 const LV=[['Easy',.6,5.1,.35,.06],['Normal',.43,3.7,.47,.2],['Hard',.3,2.6,.59,.35],['Hyper',.15,1.3,.84,.55]];
-function cpu(S,s,lv,M,dt){const[,react,err,spd,sm]=LV[lv],p=S.p[s];M.c=(M.c||0)-dt;let hit=0,best=null,bt=9;
+function cpu(S,s,lv,M,dt){const[,react0,err,spd,sm]=LV[lv],react=react0*TN.cpu,p=S.p[s];M.c=(M.c||0)-dt;let hit=0,best=null,bt=9;
   for(const b of S.b){if(b.d>0||b.out)continue;const vo=velO(s,b);if(vo<=.5)continue;const t=(PL+(p.bk||0)-BR-getO(s,b))/vo;if(t>-.02&&t<bt){bt=t;best=b}}
   // the arenas with things that knock or drag the ball about: the computer looks again at once when its path changes, and more often besides
   const hz=S.lv>0;if(best){const h=Math.atan2(velL(s,best),velO(s,best));if(hz&&M.bi==best.i&&Math.abs(h-M.h0)>.08)M.c=Math.min(M.c,react*.2);M.h0=h;M.bi=best.i}
@@ -968,7 +980,10 @@ S.ph='play';
 /* ---------- sound ---------- */
 let ac,sfxG,musG;const vol=v=>(v/80)**2;const setVol=()=>{if(!ac)return;sfxG.gain.setTargetAtTime(vol(pref.vs),ac.currentTime,.03);musG.gain.setTargetAtTime(vol(pref.vm),ac.currentTime,.03)};
 // a short beep: a 3 ms fade-in so it starts without a click, and square and sawtooth beeps lose their fizzy top end through a gentle low-pass
-function tone(f,d,type='triangle',v=.16,to=f,at=0){if(!pref.vs||(mode=='demo'&&!tone.try)||!ac)return;const t=ac.currentTime+at,o=ac.createOscillator(),g=ac.createGain();
+let TV=1;const withV=(k,f)=>{const was=TV;TV=TN[k]??1;try{return f()}finally{TV=was}};
+// mute sounds on the main menu, except ones being tried out
+const hushed=()=>mode=='demo'&&!tone.try;
+function tone(f,d,type='triangle',v=.16,to=f,at=0){if(!pref.vs||hushed()||!ac)return;v*=TV;const t=ac.currentTime+at,o=ac.createOscillator(),g=ac.createGain();
   o.type=type;o.frequency.setValueAtTime(f,t);o.frequency.exponentialRampToValueAtTime(Math.max(30,to),t+d);g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+Math.min(.003,d*.2));g.gain.exponentialRampToValueAtTime(.001,t+d);if(type=='square'||type=='sawtooth'){const lp=ac.createBiquadFilter();lp.type='lowpass';lp.frequency.value=Math.min(16000,Math.max(f,to)*4+800);lp.Q.value=.5;o.connect(lp).connect(g)}else o.connect(g);g.connect(sfxG);o.start(t);o.stop(t+d)}
 // sound effects and music meet in a soft limiter: anything under 80% passes untouched, and a loud pile-up (music + a smash + the crowd) is rounded off instead of clipping into a crackly buzz
 const wake=()=>{try{if(!ac){ac=new(window.AudioContext||webkitAudioContext)();sfxG=ac.createGain();musG=ac.createGain();const lim=ac.createWaveShaper(),cv=new Float32Array(2049);for(let j=0;j<2049;j++){const x=j/1024-1,a=Math.abs(x);cv[j]=a<.8?x:Math.sign(x)*(.8+.2*Math.tanh((a-.8)/.2))}lim.curve=cv;lim.oversample='2x';lim.connect(ac.destination);sfxG.connect(lim);musG.connect(lim);sfxG.gain.value=vol(pref.vs);musG.gain.value=vol(pref.vm)}ac.resume().catch(()=>{})}catch(e){}};
@@ -982,6 +997,9 @@ const snd={raygun:()=>{/* charging up, the zap, then the field squeaking smaller
   goal:()=>[523,659,784].forEach((f,i)=>tone(f,.16,'square',.08,f,i*.08)),ouch:()=>[400,300,200,110].forEach((f,i)=>tone(f,.1,'square',.08,f*.9,i*.09)),tick:()=>tone(440,.12,'square',.09),go:()=>tone(880,.35,'square',.1),
   faster:()=>[523,659,880].forEach((f,i)=>tone(f,.13,'square',.08,f*1.1,i*.09)),perfect:()=>{tone(1320,.1,'triangle',.18);tone(1980,.22,'triangle',.16,1980,.06)},full:()=>tone(700,.16,'square',.07,1400),gold:()=>[988,1319,1568,1976].forEach((f,i)=>tone(f,.14,'triangle',.13,f,i*.06)),cap:()=>tone(520,.25,'sine',.1,1040),wide:()=>tone(260,.35,'sawtooth',.09,780),freeze:()=>[2100,1700,1300,900].forEach((f,i)=>tone(f,.12,'triangle',.12,f*.9,i*.05)),split:()=>[600,800,1000].forEach((f,i)=>tone(f,.09,'square',.08,f*1.3,i*.07)),sudden:()=>[220,220,330].forEach((f,i)=>tone(f,.3,'sawtooth',.11,f,i*.2)),
   win:(cheer=true)=>{if(!endJingle())[523,523,659,784,1047].forEach((f,i)=>tone(f,.24,'square',.08,f,i*.13));if(cheer)leadCheer()}};
+for(const[g,ks]of Object.entries({vHit:['hit'],vSmash:['smash'],vPerf:['perfect','full'],vBounce:['spring','post'],vDrop:['drop'],vGoal:['goal','ouch'],vPow:['regrow','armed','gold','cap','wide','freeze','split']}))for(const k of ks){const f=snd[k];snd[k]=(...a)=>withV(g,()=>f(...a))}
+// a recording's timing: when to start it and how far in, so that t seconds earlier first uses up any wait, then skips into the recording
+const cue=(id,at=0,off=0)=>{const q=at-off+(TN['t_'+id]||0);return[Math.max(0,q),Math.max(0,-q)]};
 
 /* ---------- music: an original two-part stomp, played by the page note by note ---------- */
 // eighth notes, eight to a bar; 0 rests, 1 holds the note before
@@ -1035,19 +1053,19 @@ function annGet(i){if(annBuf[i]||annLoad[i]||!ac||document.readyState=='loading'
   try{const raw=atob(t.textContent.trim()),u=new Uint8Array(raw.length);for(let j=0;j<raw.length;j++)u[j]=raw.charCodeAt(j);ac.decodeAudioData(u.buffer).then(b=>annBuf[i]=b).catch(()=>annLoad[i]=0)}catch(e){annLoad[i]=0}}
 // one call at a time: a second big arc or corner swing goal while a call is still playing gets no second call
 let annUntil=0;
-function annPlay(i){annGet(i);if(!annBuf[i]||!ac||!pref.vs||mode=='demo'||ac.currentTime<annUntil)return;annUntil=ac.currentTime+annBuf[i].duration+.4;try{const src=ac.createBufferSource(),g=ac.createGain();g.gain.value=1.7;src.buffer=annBuf[i];src.connect(g).connect(sfxG);src.start(ac.currentTime+.05)}catch(e){}}
+function annPlay(i){annGet(i);if(!annBuf[i]||!ac||!pref.vs||hushed()||ac.currentTime<annUntil)return;annUntil=ac.currentTime+annBuf[i].duration+.4;try{const src=ac.createBufferSource(),g=ac.createGain();g.gain.value=1.7*TN.vAnn;src.buffer=annBuf[i];src.connect(g).connect(sfxG);const[at,off]=cue('ann',.05);src.start(ac.currentTime+at,off)}catch(e){}}
 let leadBuf=null,leadLoad=0,lastLead=-1,leadAt=0;
 function leadGet(){if(leadBuf||leadLoad||!ac||document.readyState=='loading')return;const t=document.getElementById('leadcheer');if(!t)return;leadLoad=1;
   try{const raw=atob(t.textContent.trim()),u=new Uint8Array(raw.length);for(let j=0;j<raw.length;j++)u[j]=raw.charCodeAt(j);ac.decodeAudioData(u.buffer).then(b=>leadBuf=b).catch(()=>leadLoad=0)}catch(e){leadLoad=0}}
 // the cheer fades out over its last half second instead of stopping dead
-function leadCheer(){if(!leadBuf||!ac||!pref.vs||mode=='demo')return false;try{const src=ac.createBufferSource(),g=ac.createGain(),t=ac.currentTime,d=leadBuf.duration;g.gain.setValueAtTime(.9,t);if(d>1){g.gain.setValueAtTime(.9,t+d-.5);g.gain.linearRampToValueAtTime(0,t+d)}src.buffer=leadBuf;src.connect(g).connect(sfxG);src.start(t)}catch(e){return false}return true}
+function leadCheer(){if(!leadBuf||!ac||!pref.vs||hushed())return false;try{const src=ac.createBufferSource(),g=ac.createGain(),t=ac.currentTime,d=leadBuf.duration;g.gain.setValueAtTime(.9*TN.vLead,t);if(d>1){g.gain.setValueAtTime(.9*TN.vLead,t+d-.5);g.gain.linearRampToValueAtTime(0,t+d)}src.buffer=leadBuf;src.connect(g).connect(sfxG);src.start(t)}catch(e){return false}return true}
 // end of match: Kyle's triumphant jingle (falls back to the old notes if it can't play)
 let endBuf=null,endLoad=0;
 function endGet(){if(endBuf||endLoad||!ac||document.readyState=='loading')return;const t=document.getElementById('endsong');if(!t)return;endLoad=1;
   try{const raw=atob(t.textContent.trim()),u=new Uint8Array(raw.length);for(let j=0;j<raw.length;j++)u[j]=raw.charCodeAt(j);ac.decodeAudioData(u.buffer).then(b=>endBuf=b).catch(()=>endLoad=0)}catch(e){endLoad=0}}
 // the jingle and the countdown voice play at the music volume, matched in loudness to the songs (songs about -15 LUFS at 0.8, jingle -16.4, voice -21.5)
-function endJingle(){if(!endBuf||!ac||!pref.vm)return false;try{const src=ac.createBufferSource(),g=ac.createGain();g.gain.value=.94;src.buffer=endBuf;src.connect(g).connect(musG);src.start()}catch(e){return false}return true}
-function sayCount(k,loud=1){if(!voiceBuf||!ac||!pref.vm||mode=='demo')return false;try{const src=ac.createBufferSource(),g=ac.createGain();g.gain.value=2.4*loud;src.buffer=voiceBuf;src.connect(g).connect(musG);src.start(0,VOICE[k][0],VOICE[k][1])}catch(e){return false}return true}
+function endJingle(){if(!endBuf||!ac||!pref.vm)return false;try{const src=ac.createBufferSource(),g=ac.createGain();g.gain.value=.94*TN.vJing;src.buffer=endBuf;src.connect(g).connect(musG);src.start()}catch(e){return false}return true}
+function sayCount(k,loud=1){if(!voiceBuf||!ac||!pref.vm||hushed())return false;try{const src=ac.createBufferSource(),g=ac.createGain();g.gain.value=2.4*loud*TN.vCount;src.buffer=voiceBuf;src.connect(g).connect(musG);const[at,off]=cue('voice');src.start(ac.currentTime+at,VOICE[k][0]+off,Math.max(.01,VOICE[k][1]-off))}catch(e){return false}return true}
 const FIT_LEN=180,SPLICE=[[48.158,90.074],null],LVSONG={1:4,2:3};// ice and junkyard have songs of their own; the other arenas take turns with songs 0 and 1
 let songId=-1;
 // (wait until the page has fully loaded, or the song text may still be arriving)
@@ -1072,7 +1090,8 @@ setInterval(()=>{const pad=typeof net!='undefined'&&net&&net.pad,lob=typeof net!
   // menu music: Brick Breaker at 0.75x, looping, from the top each time the menu opens. It keeps playing in an online or TV lobby (not on phone controllers)
   {const mb=songBuf[2],mon=!!mb&&!!ac&&ac.state=='running'&&pref.vm>0&&(mode=='demo'||lob)&&!pad&&!document.hidden&&!storyOn;
    if(mon&&!menuSrc){if(!songG){songG=ac.createGain();songG.gain.value=.8;songG.connect(musG)}menuSrc=ac.createBufferSource();menuSrc.buffer=mb;menuSrc.loop=true;menuSrc.connect(songG);menuSrc.start(ac.currentTime+.02)}
-   else if(!mon&&menuSrc){try{menuSrc.stop()}catch(e){}menuSrc.disconnect();menuSrc=null}}
+   else if(!mon&&menuSrc){try{menuSrc.stop()}catch(e){}menuSrc.disconnect();menuSrc=null}
+   if(menuSrc&&songG&&Math.abs(songG.gain.value-.8*TN.vMenu)>.01)songG.gain.setTargetAtTime(.8*TN.vMenu,ac.currentTime,.1)}
   if(mode=='demo'||pad||lob){songWasMenu=true}
   // a new match: the next song, from the top
   else if(S.ph!='over'&&(songWasMenu||S.el+.5<songEl)){songWasMenu=false;songStop();pref.song=((pref.song??-1)+1)%2;save();song=pref.song;songPos=0;songCur=null;songSD=false}
@@ -1092,7 +1111,7 @@ setInterval(()=>{const pad=typeof net!='undefined'&&net&&net.pad,lob=typeof net!
   if(on&&!songSrc&&songPos<buf.duration-.05){if(!songG){songG=ac.createGain();songG.gain.value=.8;songG.connect(musG)}
     songSrc=ac.createBufferSource();songSrc.buffer=buf;songSrc.loop=!fit;songSrc.playbackRate.value=rate;songSrc.connect(songG);songSrc.start(now+.02,songPos);songT=now+.02}
   else if(!on&&songSrc)songStop();
-  if(songG&&songSrc){const gv=S.ph=='count'?.45:.8;if(Math.abs(songG.gain.value-gv)>.01)songG.gain.setTargetAtTime(gv,now,.15)}
+  if(songG&&songSrc){const gv=(S.ph=='count'?.45:.8)*TN.vSong;if(Math.abs(songG.gain.value-gv)>.01)songG.gain.setTargetAtTime(gv,now,.15)}
   if(songSrc&&Math.abs(songSrc.playbackRate.value-rate)>.001)songSrc.playbackRate.setTargetAtTime(rate,now,.3)},50);
 
 /* ---------- picture ---------- */
@@ -2016,7 +2035,7 @@ function makeGfx(){
     for(const q of L.it){let o=P.on.get(q.i);const fresh1=!o;
       if(!o){const f=P.free.findIndex(e=>e.k==q.k);o=f<0?lugModel(q.k):P.free.splice(f,1)[0];P.on.set(q.i,o);lvG.add(o.g);o.g.position.set(q.x,0,q.z);o.g.rotation.set(0,0,0);o.sx=q.x;o.sz=q.z;o.s=q.s;o.y=0;o.snd=0;o.worn=0;o.g.visible=true;if(q.k==CLOTHES)lugRags(q.x,q.z);else for(let i=0;i<8;i++)spark(q.x,.9,q.z,8,(Math.random()-.5)*5,1.5,(Math.random()-.5)*5,.5,2,.2,-1);if(!quiet)lugSay(q.k)}
       if(q.k==LBOMB){if(quiet||paused)bombHush(o);else if(!o.beep)o.beep=bombBeep(LUGT[LBOMB]-q.t)}
-      if(q.k==DRYER){if(quiet||paused)bombHush(o);else{if(!o.beep)o.beep=dryRun(q.t);if(o.beep)o.beep.vol.setTargetAtTime(.7*Math.min(1,q.t/.45),ac.currentTime,.05)}}
+      if(q.k==DRYER){if(quiet||paused)bombHush(o);else{if(!o.beep)o.beep=dryRun(q.t);if(o.beep)o.beep.vol.setTargetAtTime(.7*TN.v_sfxdryer*Math.min(1,q.t/.45),ac.currentTime,.05)}}
       const g=o.g,age=LUGT[q.k]-q.t,e=mode=='client'?Math.min(1,dt*20):1,ox=g.position.x,oz=g.position.z,pop1=Math.min(1,age/.22)*(1+.35*Math.sin(Math.min(1,age/.35)*Math.PI)),end=Math.min(1,Math.max(0,q.t)/.35);
       if(q.k!=PANTS){g.position.x+=(q.x-ox)*e;g.position.z+=(q.z-oz)*e}
       if(q.k==CAT){const v=Math.hypot(q.vx,q.vz),run=age>.45&&v>1,t=tm*24;if(q.s%100>o.s%100){burst(q.x+q.vx*.05,q.z+q.vz*.05,9,10,6);o.sw=.3;
@@ -2498,7 +2517,7 @@ function fx(ev){if(ac&&mode!='demo'){mgGet('sfxray');mgGet('sfxexpl');if(S.lv==3
   else if(e.k=='dash'){chirp(e.s,'hah');AW.ds[e.s]=(AW.ds[e.s]|0)+1;if(mode=='client'&&net&&e.s==view){net.dsn=(net.dsn|0)+1;net.dsT=performance.now()+1500}gfx&&gfx.dash(e.s);if(localSeats().includes(e.s))whoosh()}
   else if(e.k=='shield'){snd.post();gfx&&gfx.burst(e.x,e.z,e.s,10,5)}
   else if(e.k=='tire'){snd.post();pop('+1',e.s,'gold');gfx&&gfx.burst(e.x,e.z,e.s,14,8)}else if(e.k=='cannon'){if(!clip('sfxcannon',1.25))snd.drop();gfx&&(gfx.burst(e.x,e.z,-1,16,7),gfx.recoil&&gfx.recoil(e.c));if(mode!='demo'&&!seenCannon){seenCannon=1;flash('Snowball cannon! Watch the corner that blinks',1800)}}else if(e.k=='aim'){}else if(e.k=='sbhit'){snd.post();chirp(e.s,'brr',.15);AW.sb[e.s]++;gfx&&(gfx.burst(e.x,e.z,-1,22,8),gfx.feel(e.s,'sad',1.2));pop('Snowballed!',e.s)}else if(e.k=='splitgo'){snd.split();pop('Split!',e.s>=0?e.s:0);gfx&&gfx.burst(e.x,e.z,-1,26,9)}else if(e.k=='sbpop'){snd.post();gfx&&gfx.burst(e.x,e.z,-1,18,6)}else if(e.k=='sbball'){snd.post();gfx&&gfx.burst(e.x,e.z,-1,10,6)}else if(e.k=='snap'){if(mode!='demo')flash('Cold snap! '+CN[e.s]+'’s side is frozen over',2000)}else if(e.k=='flip'){gfx&&gfx.chime&&gfx.chime();if(mode!='demo')flash('The baggage belts turned!',1500)}else if(e.k=='blizzard'){if(mode!='demo')flash('Blizzard!',1800)}else if(e.k=='pbelt'){gfx&&gfx.chime&&gfx.chime();if(mode!='demo')flash('Moving walkways on: they push you back into your goal',1800)}else if(e.k=='magnet'){mgGet('magpull');mgGet('magrel')}else if(e.k=='crate'){snd.post();gfx&&gfx.burst(e.x,e.z,-1,10,6)}else if(e.k=='fling'){}else if(e.k=='shove'){lugSay(BOWL,1);chirp(e.s,'ouch',.05);gfx&&gfx.topple(e.s);pop('Bowled over!',e.s)}else if(e.k=='bowlhit'){tone(210,.12,'sine',.25,80);tone(900,.05,'triangle',.1,500);gfx&&gfx.burst(e.x,e.z,-1,9,6)}else if(e.k=='lbhit'){snd.post();gfx&&gfx.burst(e.x,e.z,e.s,e.sm?14:7,e.sm?8:5)}
-  else if(e.k=='tirehit'){tone(170,.2,'sine',.26,62);tone(95,.14,'triangle',.14,48,.01);tone(420,.05,'triangle',.05,180);gfx&&(gfx.burst(e.x,e.z,-1,8,5),gfx.squish&&gfx.squish(e.i))}
+  else if(e.k=='tirehit'){withV('vTire',()=>{tone(170,.2,'sine',.26,62);tone(95,.14,'triangle',.14,48,.01);tone(420,.05,'triangle',.05,180)});gfx&&(gfx.burst(e.x,e.z,-1,8,5),gfx.squish&&gfx.squish(e.i))}
   else if(e.k=='post'){if(e.px){snd.spring();gfx&&(gfx.hitPost(e.px,e.pz),gfx.burst(e.x,e.z,-1,9,6))}else snd.post()}else if(e.k=='drop')snd.drop();else if(e.k=='gold'){snd.gold();if(mode!='demo')flash('Golden ball! Worth 2 points',2000)}else if(e.k=='full'&&localSeats().includes(e.s))snd.full();else if(e.k=='charge'&&localSeats().includes(e.s)){tone(300,.22,'triangle',.07,620)}else if(e.k=='whiff'&&localSeats().includes(e.s))tone(150,.09,'sine',.05,100);else if(e.k=='cap'){snd.cap();mgGet('sfxray');mgGet('sfxexpl')}else if(e.k=='armed'&&mode!='demo'){snd.armed();flash('The bomb is armed! Next touch blows it',1600)}}
   {const q=mode!='demo'&&S.ph=='play'&&S.b.find(b=>b.bc!=null&&!b.out),el=bombEl();if(el){el.hidden=!q;if(q&&el.dataset.n!=q.bc){el.dataset.n=q.bc;el.lastChild.textContent=q.bc||'!';el.classList.toggle('hot',!q.bc);el.classList.remove('tick');void el.offsetWidth;el.classList.add('tick')}else if(!q)el.dataset.n=''}}
   if(S.bx&&S.bx.n!=lastB){if(S.bx.n>lastB){const{s,x,z}=S.bx;if(mode!='demo'){bombBoom();chirp(s,'ouch',.3);pop('BOOM!',s,'fire')}gfx&&(gfx.blast(s,x,z),gfx.feel(s,'sad',4))}lastB=S.bx.n}
@@ -2532,18 +2551,18 @@ const ROB=[
   {name:'Gizmo', lines:['Wait… I won? I WON!','Beginner\'s luck is still luck!','Mom, I\'m on the big screen!'],
    vox:{w:'square',f:600,v:.06,score:[[.8,.15,1.6],[1.6,.08,.9],[1.1,.13,1.45]]}}];
 // a robot's little blips, boops and beeps: its score phrase, or for a win the phrase twice then a rising flourish
-function blip(s,win,at=0){const x=rob(s).vox;if(!x)return;let t=at;const say=(k)=>{for(const[a,d,b]of x.score){tone(x.f*a*k,d,x.w,x.v*VOXG,x.f*b*k,t);t+=d+.035}};
-  say(1);if(win){t+=.08;say(1.25);t+=.05;tone(x.f*1.5,.38,x.w,x.v*VOXG,x.f*3,t)}}
+function blip(s,win,at=0){const x=rob(s).vox;if(!x)return;let t=at;const say=(k)=>{for(const[a,d,b]of x.score){tone(x.f*a*k,d,x.w,x.v*VOXG*TN.vVox,x.f*b*k,t);t+=d+.035}};
+  say(1);if(win){t+=.08;say(1.25);t+=.05;tone(x.f*1.5,.38,x.w,x.v*VOXG*TN.vVox,x.f*3,t)}}
 // a robot's own little noises: 'ouch' when scored on (a falling whine), 'brr' when frozen or snowballed (a shiver)
 // little counts for the end-of-match awards, kept on each screen from what it sees happen
 let AW;const awReset=()=>AW={sb:[0,0,0,0],fz:[0,0,0,0],fi:[0,0,0,0],ds:[0,0,0,0]};awReset();
 // junkyard tires: a rubbery thud when one lands (louder for a harder landing), a pop when an old one vanishes, a falling whistle as a new one drops
-function tireThud(v){if(!pref.vs||!ac||mode=='demo')return;tone(92+Math.random()*22,.24,'sine',.32*v,40);tone(170+Math.random()*30,.08,'triangle',.09*v,85);
+function tireThud(v){if(!pref.vs||!ac||mode=='demo')return;v*=TN.vTire;tone(92+Math.random()*22,.24,'sine',.32*v,40);tone(170+Math.random()*30,.08,'triangle',.09*v,85);
   try{const t=ac.currentTime,src=ac.createBufferSource(),f=ac.createBiquadFilter(),g=ac.createGain();src.buffer=noise();f.type='lowpass';f.frequency.value=380+700*v;g.gain.setValueAtTime(.22*v,t);g.gain.exponentialRampToValueAtTime(.001,t+.15);src.connect(f).connect(g).connect(sfxG);src.start(t,Math.random());src.stop(t+.2)}catch(e){}}
 function tirePop(){if(!pref.vs||!ac||mode=='demo')return;tone(420,.09,'square',.035,1300);tone(900,.05,'triangle',.04,300,.03)}
 function tireWhistle(at=0){if(!pref.vs||!ac||mode=='demo')return;tone(1500,.85,'sine',.022,380,.25+at)}
 const VOXG=2.3,chirpAt=[0,0,0,0];
-function chirp(s,kind,at=0){const x=rob(s).vox;if(!x||mode=='demo')return;const f=x.f,v=x.v*VOXG;
+function chirp(s,kind,at=0){const x=rob(s).vox;if(!x||hushed())return;const f=x.f,v=x.v*VOXG*TN.vVox;
   // short remarks are spaced out per robot so a fast rally doesn't turn into noise
   if(kind=='hah'||kind=='yay'||kind=='hmm'){const now=performance.now();if(now<chirpAt[s])return;chirpAt[s]=now+(kind=='hmm'?900:1600)}
   if(kind=='hah'){tone(f,.07,x.w,v,f*1.3,at);tone(f*1.5,.11,x.w,v,f*1.7,at+.08)}
@@ -2582,9 +2601,10 @@ function bigSave(e){if(mode=='demo')return;const s=e.s;gfx&&gfx.feel(s,'happy',1
   blip(s,false,.2)}
 // fireball hit: a deep roaring whoosh (bigger the moment the ball first catches fire)
 // noise swept from f0 to f1, for sprays, whooshes, rustles and rumbles
-function hiss(d,type,f0,f1,q,v,at=0,up=.01){if(!pref.vs||mode=='demo'||!ac)return;try{const t=ac.currentTime+at,n=ac.createBufferSource(),f=ac.createBiquadFilter(),g=ac.createGain();n.buffer=noise();n.loop=true;f.type=type;f.Q.value=q;f.frequency.setValueAtTime(f0,t);f.frequency.exponentialRampToValueAtTime(f1,t+d);g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+up);g.gain.setValueAtTime(v,t+Math.max(up,d*.45));g.gain.linearRampToValueAtTime(0,t+d);n.connect(f).connect(g).connect(sfxG);n.start(t,Math.random()*1.5);n.stop(t+d+.02)}catch(e){}}
+function hiss(d,type,f0,f1,q,v,at=0,up=.01){if(!pref.vs||hushed()||!ac)return;v*=TV;try{const t=ac.currentTime+at,n=ac.createBufferSource(),f=ac.createBiquadFilter(),g=ac.createGain();n.buffer=noise();n.loop=true;f.type=type;f.Q.value=q;f.frequency.setValueAtTime(f0,t);f.frequency.exponentialRampToValueAtTime(f1,t+d);g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+up);g.gain.setValueAtTime(v,t+Math.max(up,d*.45));g.gain.linearRampToValueAtTime(0,t+d);n.connect(f).connect(g).connect(sfxG);n.start(t,Math.random()*1.5);n.stop(t+d+.02)}catch(e){}}
 // every suitcase pops its latches, then each thing inside has a sound of its own. n: a second moment (the cat's swipe, the underwear landing, the bowling ball hitting a robot)
-function lugSay(k,n){const T=tone;if(!n&&k!=CAT&&k!=LBOMB&&k!=CLOTHES&&k!=BROLLY&&k!=DRYER){T(1900,.03,'square',.07,1200);T(2300,.03,'square',.07,1500,.05)}
+const lugSay=(k,n)=>withV({[BOWL]:'vBowl',[MIST]:'vMist',[PANTS]:'vPants'}[k],()=>lugSayIn(k,n));
+function lugSayIn(k,n){const T=tone;if(!n&&k!=CAT&&k!=LBOMB&&k!=CLOTHES&&k!=BROLLY&&k!=DRYER){T(1900,.03,'square',.07,1200);T(2300,.03,'square',.07,1500,.05)}
   if(k==CAT){if(n)clip('sfxswipe',1.1);else clip('sfxmeow',1,.08)}// recordings: a meow, and a swipe when it catches a ball
   else if(k==BOWL){if(n){for(let i=0;i<9;i++){const a=i*.022+Math.random()*.05,f=900+Math.random()*1300;T(f,.07,'triangle',.36,f*.8,a);hiss(.05,'bandpass',f*1.6,f*1.4,3,.6,a,.002)}T(110,.24,'sine',.7,55)}else{T(120,.36,'sine',.85,42,.06);T(240,.2,'triangle',.3,80,.06);hiss(.16,'lowpass',900,160,.7,1.2,.06,.003)}}// a heavy thud; a strike when it bowls into a robot
   else if(k==CLOTHES)clip('sfxcloth',1.2);// a recording of the case bursting
@@ -2593,11 +2613,11 @@ function lugSay(k,n){const T=tone;if(!n&&k!=CAT&&k!=LBOMB&&k!=CLOTHES&&k!=BROLLY
   else if(k==MIST){for(const a of[.05,.3,.5])hiss(.2,'highpass',5200,7600,.8,.3,a,.015);[1568,2093,2637].forEach((f,i)=>T(f,.5,'sine',.05,f,.65+i*.09))}// psst, psst, psst and a sparkle
   else if(k==LBOMB){flash('Bomb in the luggage! Hit it away before it blows',2000)}// its beeping is bombBeep, timed to the fuse
   }// the hair dryer's recording is dryRun, which lasts as long as the dryer does
-function fireWhoosh(big){if(!ac||!pref.vs||mode=='demo')return;try{const t=ac.currentTime,n=ac.createBufferSource(),f=ac.createBiquadFilter(),g=ac.createGain();n.buffer=noise();f.type='lowpass';f.Q.value=.8;f.frequency.setValueAtTime(big?2600:1800,t);f.frequency.exponentialRampToValueAtTime(260,t+(big?.6:.4));
-  g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(big?.5:.32,t+.03);g.gain.exponentialRampToValueAtTime(.001,t+(big?.65:.45));n.connect(f).connect(g).connect(sfxG);n.start(t,Math.random());n.stop(t+.7);tone(big?110:140,big?.45:.25,'sine',big?.28:.18,55)}catch(e){}}
+function fireWhoosh(big){if(!ac||!pref.vs||hushed())return;try{const t=ac.currentTime,n=ac.createBufferSource(),f=ac.createBiquadFilter(),g=ac.createGain();n.buffer=noise();f.type='lowpass';f.Q.value=.8;f.frequency.setValueAtTime(big?2600:1800,t);f.frequency.exponentialRampToValueAtTime(260,t+(big?.6:.4));
+  g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime((big?.5:.32)*TN.vFire,t+.03);g.gain.exponentialRampToValueAtTime(.001,t+(big?.65:.45));n.connect(f).connect(g).connect(sfxG);n.start(t,Math.random());n.stop(t+.7);tone(big?110:140,big?.45:.25,'sine',(big?.28:.18)*TN.vFire,55)}catch(e){}}
 // dash: a quick airy whoosh
-function whoosh(){if(!ac||!pref.vs||mode=='demo')return;try{const t=ac.currentTime,n=ac.createBufferSource(),f=ac.createBiquadFilter(),g=ac.createGain();n.buffer=noise();f.type='bandpass';f.Q.value=1.6;f.frequency.setValueAtTime(700,t);f.frequency.exponentialRampToValueAtTime(3200,t+.16);
-  g.gain.setValueAtTime(.0001,t);g.gain.linearRampToValueAtTime(.22,t+.03);g.gain.exponentialRampToValueAtTime(.001,t+.2);n.connect(f).connect(g).connect(sfxG);n.start(t,Math.random());n.stop(t+.22)}catch(e){}}
+function whoosh(){if(!ac||!pref.vs||hushed())return;try{const t=ac.currentTime,n=ac.createBufferSource(),f=ac.createBiquadFilter(),g=ac.createGain();n.buffer=noise();f.type='bandpass';f.Q.value=1.6;f.frequency.setValueAtTime(700,t);f.frequency.exponentialRampToValueAtTime(3200,t+.16);
+  g.gain.setValueAtTime(.0001,t);g.gain.linearRampToValueAtTime(.22*TN.vDash,t+.03);g.gain.exponentialRampToValueAtTime(.001,t+.2);n.connect(f).connect(g).connect(sfxG);n.start(t,Math.random());n.stop(t+.22)}catch(e){}}
 // the longest rally in play, from 4 hits up (full at about 18), so the goal cheer is louder after a long rally
 let tensK=0;
 function tension(){const r=S.ph=='play'&&mode!='demo'&&!paused?Math.max(0,...S.b.map(b=>b.rc|0)):0;tensK=r<4?0:Math.min(1,(r-3)/15)}
@@ -2611,29 +2631,29 @@ function gbGet(){if(gbBuf||gbLoad||!ac||document.readyState=='loading')return;co
 let hbBuf=null,hbLoad=0;
 function hbGet(){if(hbBuf||hbLoad||!ac||document.readyState=='loading')return;const t=document.getElementById('heart');if(!t)return;hbLoad=1;
   try{const raw=atob(t.textContent.trim()),u=new Uint8Array(raw.length);for(let j=0;j<raw.length;j++)u[j]=raw.charCodeAt(j);ac.decodeAudioData(u.buffer).then(b=>hbBuf=b).catch(()=>hbLoad=0)}catch(e){hbLoad=0}}
-function heart(e){hbGet();if(!hbBuf||!ac||!pref.vs||mode=='demo')return;try{const src=ac.createBufferSource(),g=ac.createGain();g.gain.value=1.1+.1*(5-e);src.buffer=hbBuf;src.connect(g).connect(sfxG);src.start(ac.currentTime)}catch(x){}}
+function heart(e){hbGet();if(!hbBuf||!ac||!pref.vs||hushed())return;try{const src=ac.createBufferSource(),g=ac.createGain();g.gain.value=(1.1+.1*(5-e))*TN.vHeart;src.buffer=hbBuf;src.connect(g).connect(sfxG);src.start(ac.currentTime)}catch(x){}}
 const mgBuf={},mgLoad={};let mgSrc=null,mgG=null;
 function mgGet(id){if(mgBuf[id]||mgLoad[id]||!ac||document.readyState=='loading')return mgBuf[id];const t=document.getElementById(id);if(!t)return;mgLoad[id]=1;
   try{const raw=atob(t.textContent.trim()),u=new Uint8Array(raw.length);for(let j=0;j<raw.length;j++)u[j]=raw.charCodeAt(j);ac.decodeAudioData(u.buffer).then(b=>mgBuf[id]=b).catch(()=>mgLoad[id]=0)}catch(e){mgLoad[id]=0}}
 /* left: seconds the magnet still has, 0 to stop. The loop is also given its own end, so it can't run on if the screen stops drawing */
 function magPull(left){if(!ac)return;const t=ac.currentTime;
   if(left>0&&pref.vs){const b=mgGet('magpull');mgGet('magrel');if(!b)return;
-    if(!mgSrc){mgSrc=ac.createBufferSource();mgG=ac.createGain();mgSrc.buffer=b;mgSrc.loop=true;mgSrc.loopStart=.15;mgSrc.loopEnd=.15+b.duration-.4;mgG.gain.setValueAtTime(0,t);mgG.gain.linearRampToValueAtTime(1.035,t+.12);mgSrc.connect(mgG).connect(sfxG);mgSrc.start(t,.15)}
+    if(!mgSrc){mgSrc=ac.createBufferSource();mgG=ac.createGain();mgSrc.buffer=b;mgSrc.loop=true;mgSrc.loopStart=.15;mgSrc.loopEnd=.15+b.duration-.4;mgG.gain.setValueAtTime(0,t);mgG.gain.linearRampToValueAtTime(1.035*TN.vMag,t+.12);mgSrc.connect(mgG).connect(sfxG);mgSrc.start(t,.15)}
     mgSrc.stop(t+left+.25)}
   else if(mgSrc){const s=mgSrc;mgG.gain.cancelScheduledValues(t);mgG.gain.setValueAtTime(mgG.gain.value,t);mgG.gain.linearRampToValueAtTime(0,t+.07);s.stop(t+.08);mgSrc=null}}
-function magRelease(){const b=mgGet('magrel');if(!b||!pref.vs)return;const src=ac.createBufferSource(),g=ac.createGain();g.gain.value=1.5;src.buffer=b;src.connect(g).connect(sfxG);src.start()}
+function magRelease(){const b=mgGet('magrel');if(!b||!pref.vs)return;const src=ac.createBufferSource(),g=ac.createGain();g.gain.value=1.5*TN.v_magrel;src.buffer=b;src.connect(g).connect(sfxG);const[at,skip]=cue('magrel');src.start(ac.currentTime+at,skip)}
 /* Kyle's clips for the bomb going off and the shrink ray firing; a stand-in tone plays if one isn't ready yet */
-function clip(id,v,at=0,off=0){const b=mgGet(id);if(!b||!ac||!pref.vs||mode=='demo')return false;const src=ac.createBufferSource(),g=ac.createGain();g.gain.value=v;src.buffer=b;src.connect(g).connect(sfxG);src.start(ac.currentTime+at,off);return true}
-function bombBeep(at){const b=mgGet('sfxbeep');if(!b||!ac||!pref.vs||at>=b.duration)return null;const src=ac.createBufferSource(),g=ac.createGain();g.gain.value=.9;src.buffer=b;src.connect(g).connect(sfxG);src.start(0,Math.max(0,at));return src}
+function clip(id,v,at=0,off=0){const b=mgGet(id);if(!b||!ac||!pref.vs||hushed())return false;const src=ac.createBufferSource(),g=ac.createGain();g.gain.value=v*(TN['v_'+id]??1);src.buffer=b;src.connect(g).connect(sfxG);[at,off]=cue(id,at,off);src.start(ac.currentTime+at,off);return true}
+function bombBeep(at){const b=mgGet('sfxbeep');if(!b||!ac||!pref.vs||at>=b.duration)return null;const src=ac.createBufferSource(),g=ac.createGain();g.gain.value=.9*TN.v_sfxbeep;src.buffer=b;src.connect(g).connect(sfxG);src.start(0,Math.max(0,at));return src}
 // loops the steady middle of the recording for as long as the dryer is out: its volume follows the dryer's own time left each frame,
 // so the two always end together (the stop set here is only a backstop, in case the screen stops drawing)
 function dryRun(left){const b=mgGet('sfxdryer');if(!b||!ac||!pref.vs||left<=.05)return null;const t=ac.currentTime,src=ac.createBufferSource(),g=ac.createGain();src.buffer=b;src.loop=true;src.loopStart=1.030;src.loopEnd=4.630;g.gain.value=0;src.connect(g).connect(sfxG);src.start(t);src.stop(t+left+4);src.vol=g.gain;return src}
 function bombHush(o){if(o.beep){try{o.beep.stop()}catch(e){}o.beep=null}}
 let blzSrc=null;
-function blzSound(at){if(at<0){if(blzSrc){try{blzSrc.stop()}catch(e){}blzSrc=null}return}if(blzSrc)return;const b=mgGet('sfxblizzard');if(!b||!ac||!pref.vs||at>=b.duration)return;const src=ac.createBufferSource(),g=ac.createGain();g.gain.value=1;src.buffer=b;src.connect(g).connect(sfxG);src.start(0,Math.max(0,at));blzSrc=src}
+function blzSound(at){if(at<0){if(blzSrc){try{blzSrc.stop()}catch(e){}blzSrc=null}return}if(blzSrc)return;const b=mgGet('sfxblizzard');if(!b||!ac||!pref.vs||at>=b.duration)return;const src=ac.createBufferSource(),g=ac.createGain();g.gain.value=TN.v_sfxblizzard;src.buffer=b;src.connect(g).connect(sfxG);src.start(0,Math.max(0,at));blzSrc=src}
 function bombBoom(){if(!clip('sfxexpl',1.15))snd.boom()}
 function rayBlast(){if(!clip('sfxray',1.3,.47))snd.raygun()}
-function boom(){if(!ac||!pref.vs)return;gbGet();if(gbBuf){try{const src=ac.createBufferSource(),g=ac.createGain();g.gain.value=.8;src.buffer=gbBuf;src.connect(g).connect(sfxG);src.start(ac.currentTime)}catch(e){}return}try{const t=ac.currentTime;
+function boom(){if(!ac||!pref.vs)return;gbGet();if(gbBuf){try{const src=ac.createBufferSource(),g=ac.createGain();g.gain.value=.8*TN.v_goldboom;src.buffer=gbBuf;src.connect(g).connect(sfxG);const[at,off]=cue('goldboom');src.start(ac.currentTime+at,off)}catch(e){}return}try{const t=ac.currentTime;
   if(!noiseB){noiseB=ac.createBuffer(1,ac.sampleRate*2,ac.sampleRate);const d=noiseB.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1}
   const n=ac.createBufferSource(),f=ac.createBiquadFilter(),g=ac.createGain();n.buffer=noiseB;f.type='lowpass';f.frequency.setValueAtTime(4000,t);f.frequency.exponentialRampToValueAtTime(90,t+1.8);
   g.gain.setValueAtTime(.0001,t);g.gain.linearRampToValueAtTime(.55,t+.02);g.gain.exponentialRampToValueAtTime(.0008,t+1.9);n.connect(f).connect(g).connect(sfxG);n.start(t);n.stop(t+2);
@@ -3046,7 +3066,7 @@ let nt;function flash(t,ms=3500){clearTimeout(nt);$('note').textContent=t;$('not
 
 /* ---------- online: the host's page runs the match, others send their barrier ---------- */
 // bump on every update, so each copy shows which build it is
-const VERSION='1.107';$('ver').textContent='Version '+VERSION;
+const VERSION='1.108';$('ver').textContent='Version '+VERSION;
 let room=null,net=null;
 // away from claude.ai (GitHub Pages or any other web host) there's no shared room service, so matches connect browser to browser
 // with PeerJS. The first page to open a match code becomes its hub. Everyone else connects to it, and the hub passes each
@@ -3320,6 +3340,7 @@ hot&&hot.ready?hot.ready(boot):boot(hot&&hot.data||{});
   if(mode!='demo'||/^#join-/.test(location.hash)){gone=true;T.hidden=true;ST.hidden=true;storyOn=false;T.classList.remove('pre');document.body.classList.remove('titled');gfx&&gfx.place()}
   else{startStory();ST.addEventListener('click',go);T.focus({preventScroll:true});T.addEventListener('click',go);addEventListener('keydown',e=>{if(!gone&&!e.ctrlKey&&!e.metaKey&&!e.altKey){e.preventDefault();e.stopImmediatePropagation();go()}},true);
     const poll=()=>{if(gone)return;if(allPads().some(g=>g.buttons.some(b=>b.pressed)))go();else requestAnimationFrame(poll)};requestAnimationFrame(poll)}}
+/*TUNING-PANEL (the test build puts tools/tune-panel.js here)*/
 }
 </script>
 <!-- end of match jingle (MP3, base64) -->
