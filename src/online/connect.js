@@ -1,6 +1,6 @@
 /* ---------- online: the host's page runs the match, others send their barrier ---------- */
 // bump on every update, so each copy shows which build it is
-const VERSION='1.108';$('ver').textContent='Version '+VERSION;
+const VERSION='1.109';$('ver').textContent='Version '+VERSION;
 let room=null,net=null;
 // away from claude.ai (GitHub Pages or any other web host) there's no shared room service, so matches connect browser to browser
 // with PeerJS. The first page to open a match code becomes its hub. Everyone else connects to it, and the hub passes each

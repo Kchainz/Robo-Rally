@@ -70,9 +70,7 @@ async function newPage(browser, url, { prefs = {}, peerPort, hash = '', phone } 
 const PREFS = { np: 1, lv: 1, sv: 1, ru: 1, dr: 1, mx: 2, tl: 30, end: 0, pf: 2, op: 4095, gq: 1, vs: 0, vm: 0, mate: 2, tm: 0, pts: 5, chp: true, ko: 45, def2: true, def3: true, defM3: true, def5: true, def6: true, def7: true, def8: true, defDash: true, defStreak: true, off1: true, puAll: true };
 const click = (p, sel) => p.waitForSelector(sel, { timeout: 15000, state: 'attached' }).then(() => p.evaluate(s => document.querySelector(s).click(), sel));
 const until = (p, f, arg, what, ms = 30000) => p.waitForFunction(f, arg, { timeout: ms, polling: 100 }).catch(() => { throw Error('waited too long: ' + what); });
-// Known since before 1.107: the airport helicopter's rotor post has a size missing (arenas/airport.js, "Cy(b,.14,.6,gy"), so it is
-// not drawn and three.js complains once. Only that single complaint is let through; drop this when the post is fixed.
-const clean = p => { const i = p.errors.findIndex(e => /computeBoundingSphere.*NaN/.test(e)), e = p.errors.filter((_, k) => k !== i); need(!e.length, 'page error: ' + e[0]); };
+const clean = p => need(!p.errors.length, 'page error: ' + p.errors[0]);
 
 (async () => {
   await check('index.html matches src/', () => { const r = cp.spawnSync('python3', [path.join(__dirname, 'build.py'), '--check'], { encoding: 'utf8' }); need(r.status === 0, (r.stderr || r.error + '').trim()); });
