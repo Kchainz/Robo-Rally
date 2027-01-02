@@ -47,7 +47,7 @@ const UI=[
     ['#','Airport'],
     ['flipG','Time between belt turns',5,60,1,'s','flip'],['belt','Belt push on the ball',0,3,.1,'%','air']]],
   ['Volume',[
-    ['#','Music and voices','100% is how loud each one is now.'],
+    ['#','Music and voices','100% is how loud each one was at first.'],
     ['vSong','Match songs',0,2,.05,'%','play'],['vMenu','Menu music',0,2,.05,'%','','Change it on the main menu to hear it.'],['vJing','Winning jingle',0,2,.05,'%','hear'],['vCount','Countdown voice',0,2,.05,'%','hear'],['vAnn','Announcer',0,2,.05,'%','hear'],['vLead','New leader cheer',0,2,.05,'%','hear'],['vHeart','Heartbeat',0,2,.05,'%','hear'],['vVox','Robot voices',0,2,.05,'%','hear'],
     ['#','Play'],
     ['vHit','Hit',0,2,.05,'%','hear'],['vSmash','Smash',0,2,.05,'%','hear'],['vPerf','Perfect hit',0,2,.05,'%','hear'],['vBounce','Bounces',0,2,.05,'%','hear'],['vDrop','New ball',0,2,.05,'%','hear'],['vGoal','Goal chimes',0,2,.05,'%','hear'],['v_goldboom','Golden goal explosion',0,2,.05,'%','hear'],['vFire','Fireball',0,2,.05,'%','hear'],['vDash','Dash',0,2,.05,'%','hear'],

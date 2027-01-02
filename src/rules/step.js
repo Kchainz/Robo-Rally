@@ -77,7 +77,7 @@ function step(S,dt,inp,auth,ev){
         // two neighbors trading shots off the ends nearest each other: each exchange is a bit faster
         {const n=b.l,nb=n>=0&&n!=s&&(n>>1)!=(s>>1),sg=s<2?(n==2?-1:1):(n==0?1:-1);b.rs=nb&&l*sg>G*.35?(b.rs||0)+1:0}
         if(perf&&S.op&STREAK){p.ps=Math.min(4,(p.ps||0)+1);p.pc=(p.pc||0)+1}else if(sm||!(S.op&STREAK))p.ps=p.pc=0;
-        // fireball: after 3 perfect hits in a row, each further perfect hit sets the ball on fire (15% faster, 15% more curve) until a perfect is missed
+        // fireball: after 3 perfect hits in a row, each further perfect hit sets the ball on fire (TN.fire times the speed, 15% more curve) until a perfect is missed
         const fire=perf&&p.pc>=FIREAT;
         // a whiffed swing leaves a short recovery where blocks come off weaker
         const mul=(1+TN.rally*Math.min(b.rs||0,7))*(perf?1+.05*((p.ps||1)-1):1)*(!sm&&p.rc>0?.88:1)*(sm?p.kh||1:1)*(fire?TN.fire:1);

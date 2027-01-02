@@ -356,7 +356,7 @@ main:not(.menu),#pads,#ctl{touch-action:none}
       <button class="sw" data-o="64" role="switch"><span><b>Speed boost</b><br>Slide faster for 9 seconds.</span><i></i></button>
       <button class="sw" data-o="128" role="switch"><span><b>Shield</b><br>Blocks one ball at your goal. Lasts 10 seconds.</span><i></i></button>
       <button class="sw" data-o="256" role="switch"><span><b>Dash</b><br>One quick zip. Double-tap a direction or press Dash.</span><i></i></button>
-      <button class="sw" data-o="1024" role="switch"><span><b>Bomb</b><br>Arms after 8 hits. The next to touch it is stunned for 4 seconds.</span><i></i></button>
+      <button class="sw" data-o="1024" role="switch"><span><b>Bomb</b><br>Arms after 10 hits. The next to touch it is stunned for 4 seconds.</span><i></i></button>
       <button class="sw" data-o="2048" role="switch"><span><b>Shrink ray</b><br>Shrinks the leader's field for 9 seconds.</span><i></i></button>
       <h3>Floating capsules</h3><p>Hit a capsule with your colored ball to use it.</p>
       <label class="pfq">How often they appear <input type="range" id="pf" min="0" max="4" step="1"><output id="pfN"></output></label>
@@ -539,13 +539,13 @@ const R=9.765,G=7.62,AMAX=1.22,BR=.66,PL=8.82,PH=2.94,PV=25.14,SG=[1,-1,1,-1];
 const cl=(v,a,b)=>v<a?a:v>b?b:v;
 // every number worth setting by feel, in one place. The test build's tuning panel (tools/tune-panel.js) changes these while you play; the released game just uses them as they are.
 // w + a power-up's bit: how often it turns up against the others. s + a suitcase surprise's number: how many of it go in each shuffled set (s0 is an empty case). v_ and t_: a recording's volume and timing
-const TN={ball:1,smash:1,ramp:1,curve:1,corner:1.1,swing:.32,rally:.1,react:.3,far:.4,fire:1.15,gold:22,
-  rob:1,width:1,perf:.07,chg:.9,cpu:1,
-  capGap:8,capStay:12,w4:1,w8:1,w16:1,w64:1,w128:1,w256:1,w1024:1,w2048:1,wideT:9,boostT:9,boostV:1.3,shieldT:10,freezeT:2,shrinkT:9,bombN:8,bombStun:4,
-  lugGap:5,crGap:4,s1:1,s2:1,s5:1,s6:1,s7:1,s0:7,s3:1,s4:1,s8:1,catT:6,mistT:6,dryT:8,dryF:1,bowlV:4.8,bowlStun:2,boomStun:3,
-  grip:1,snapG:40,snapT:4,blzG:35,canG:12,sbV:14.95,sbStun:.6,tireG:20,magG:20,magT:4,magF:1,flipG:15,belt:1,
-  vSong:1,vMenu:1,vJing:1,vCount:1,vAnn:1,vLead:1,vHeart:1,vHit:1,vSmash:1,vPerf:1,vBounce:1,vDrop:1,vGoal:1,vVox:1,vFire:1,vDash:1,vPow:1,v_goldboom:1,v_sfxexpl:1,v_sfxray:1,
-  v_sfxmeow:1,v_sfxswipe:1,v_sfxcloth:1,v_sfxbrolly:1,v_sfxbeep:1,v_sfxboom:1,v_sfxdryer:1,vBowl:1,vMist:1,vPants:1,v_sfxcannon:1,v_sfxblizzard:1,vMag:1,v_magrel:1,vTire:1,
+const TN={ball:1,smash:1,ramp:1.1,curve:1,corner:1.1,swing:.32,rally:.15,react:.35,far:.44,fire:1.2,gold:22,
+  rob:1.05,width:1,perf:.07,chg:.8,cpu:.9,
+  capGap:9,capStay:13,w4:1,w8:1,w16:1,w64:1,w128:1,w256:1,w1024:1,w2048:1,wideT:9,boostT:9,boostV:1.3,shieldT:10,freezeT:2,shrinkT:9,bombN:10,bombStun:4,
+  lugGap:5,crGap:5,s1:1,s2:1,s5:1,s6:1,s7:1,s0:7,s3:1,s4:1,s8:1,catT:6,mistT:6,dryT:7,dryF:1.1,bowlV:5.2,bowlStun:2,boomStun:3.5,
+  grip:1,snapG:40,snapT:4,blzG:35,canG:10,sbV:14.95,sbStun:1,tireG:20,magG:20,magT:4,magF:1.1,flipG:15,belt:1.2,
+  vSong:1,vMenu:1,vJing:1,vCount:1,vAnn:.75,vLead:1,vHeart:1,vHit:1,vSmash:1,vPerf:1,vBounce:1.05,vDrop:1,vGoal:1.05,vVox:1.2,vFire:1,vDash:1,vPow:1,v_goldboom:.9,v_sfxexpl:.85,v_sfxray:.95,
+  v_sfxmeow:.95,v_sfxswipe:1,v_sfxcloth:1,v_sfxbrolly:1,v_sfxbeep:1,v_sfxboom:1,v_sfxdryer:1,vBowl:1,vMist:1,vPants:1,v_sfxcannon:1,v_sfxblizzard:1,vMag:1,v_magrel:1,vTire:1.1,
   t_voice:0,t_ann:0,t_goldboom:0,t_sfxexpl:0,t_sfxray:0,t_sfxbrolly:0,t_sfxcloth:0,t_sfxmeow:0,t_sfxswipe:0,t_sfxboom:0,t_sfxcannon:0,t_magrel:0};
 const wpick=a=>{let t=0;for(const k of a)t+=TN['w'+k];let q=Math.random()*t;for(const k of a)if((q-=TN['w'+k])<0)return k;return a[a.length-1]};
 // seats: 0 bottom(+z) 1 top(-z) 2 left(-x) 3 right(+x). o = distance toward that goal, l = position along it
@@ -886,7 +886,7 @@ function step(S,dt,inp,auth,ev){
         // two neighbors trading shots off the ends nearest each other: each exchange is a bit faster
         {const n=b.l,nb=n>=0&&n!=s&&(n>>1)!=(s>>1),sg=s<2?(n==2?-1:1):(n==0?1:-1);b.rs=nb&&l*sg>G*.35?(b.rs||0)+1:0}
         if(perf&&S.op&STREAK){p.ps=Math.min(4,(p.ps||0)+1);p.pc=(p.pc||0)+1}else if(sm||!(S.op&STREAK))p.ps=p.pc=0;
-        // fireball: after 3 perfect hits in a row, each further perfect hit sets the ball on fire (15% faster, 15% more curve) until a perfect is missed
+        // fireball: after 3 perfect hits in a row, each further perfect hit sets the ball on fire (TN.fire times the speed, 15% more curve) until a perfect is missed
         const fire=perf&&p.pc>=FIREAT;
         // a whiffed swing leaves a short recovery where blocks come off weaker
         const mul=(1+TN.rally*Math.min(b.rs||0,7))*(perf?1+.05*((p.ps||1)-1):1)*(!sm&&p.rc>0?.88:1)*(sm?p.kh||1:1)*(fire?TN.fire:1);
@@ -2400,7 +2400,7 @@ function makeGfx(){
       const f=Math.min(1,dt*(mode=='client'?28:200));q.q.position.x+=(b.x-q.q.position.x)*f;q.q.position.z+=(b.z-q.q.position.z)*f;
       const up=cl(1-(b.d||0)/.6,0,1);q.q.scale.setScalar((.25+.75*up)*ballF);q.m.position.y=BR+.1+Math.sin(up*Math.PI)*1.6;const c=b.l<0?CW:CC[b.l];q.star.visible=!!b.g;q.shell.visible=q.arc.visible=!b.g;if(b.g){q.star.scale.setScalar(1.15+.06*Math.sin(tm*8));q.star.position.y=q.m.position.y;q.star.rotation.y=tm*3}const sp=b.spt>0?b.spt/SPLT:0,fc=sp?(Math.sin(tm*(10+40*(1-sp)))>0?CSPL:CSPL2):b.fi?(Math.sin(tm*30+b.i)>0?CFIRE:CFIRE2):c;q.rm.color.copy(fc);q.hm.color.copy(fc);q.sm.color.copy(fc);q.shell.scale.setScalar(sp?1.25+.45*(1-sp)+.12*Math.sin(tm*40):1+.09*Math.sin(tm*17+b.i*2));if(sp){q.q.position.x+=Math.sin(tm*55)*.05*(1-sp);q.q.position.z+=Math.cos(tm*47)*.05*(1-sp)}q.arc.rotation.set(tm*5+b.i,tm*3.3,0);q.shell.position.y=q.arc.position.y=q.m.position.y;
       q.lobes.visible=!!sp;q.m.visible=!sp;if(sp){const n=2,d=BR*(.66+(sp<.12?(.12-sp)*5:0)),k=1.32;q.lobes.position.y=q.m.position.y;q.lobes.rotation.y=tm*2.2;q.lbm.color.copy(fc);q.shell.visible=q.arc.visible=false;q.lobes.children.forEach((o,i)=>{o.visible=i<n;const an=i/n*6.2832;o.position.set(d*Math.cos(an),0,d*Math.sin(an));o.scale.setScalar(k*(n==2?1:.9))})}
-      q.bomb.visible=b.bc!=null;if(q.bomb.visible){const hot=!b.bc,on=Math.sin(tm*(hot?18:4+2*(5-b.bc)))>0;q.m.visible=q.shell.visible=q.arc.visible=false;q.bomb.position.y=q.m.position.y;q.brm.color.copy(c);q.bbm.emissive.copy(C(hot&&on?'#c81e10':'#000000'));const gr=1+.08*(8-b.bc);q.bomb.scale.setScalar(gr);q.bomb.position.y+=BR*1.15*(gr-1);q.num.material.map=bombNums[b.bc];q.num.position.y=BR*(1.15+2.1/gr);q.num.scale.setScalar(BR*(hot?3.8+.5*Math.sin(tm*14):3.4)/gr);q.fuse.scale.setScalar(1+.5*Math.sin(tm*25+b.i))}
+      q.bomb.visible=b.bc!=null;if(q.bomb.visible){const hot=!b.bc,on=Math.sin(tm*(hot?18:4+2*(5-b.bc*8/TN.bombN)))>0;q.m.visible=q.shell.visible=q.arc.visible=false;q.bomb.position.y=q.m.position.y;q.brm.color.copy(c);q.bbm.emissive.copy(C(hot&&on?'#c81e10':'#000000'));const gr=1+.64*(1-b.bc/TN.bombN);q.bomb.scale.setScalar(gr);q.bomb.position.y+=BR*1.15*(gr-1);q.num.material.map=bombNums[b.bc];q.num.position.y=BR*(1.15+2.1/gr);q.num.scale.setScalar(BR*(hot?3.8+.5*Math.sin(tm*14):3.4)/gr);q.fuse.scale.setScalar(1+.5*Math.sin(tm*25+b.i))}
       // fireball: flame puffs that rise and swell, and hot sparks streaming off behind it
       if(b.fi&&!paused){const px=q.q.position.x,pz=q.q.position.z,y=q.m.position.y;spark(px,y,pz,4,0,0,0,.07,2.1,y,0);for(let i=0;i<5;i++)spark(px+(Math.random()-.5)*.9,y+(Math.random()-.2)*.7,pz+(Math.random()-.5)*.9,Math.random()<.6?5:4,-b.vx*.05+(Math.random()-.5)*1.6,2+Math.random()*3,-b.vz*.05+(Math.random()-.5)*1.6,.32+Math.random()*.28,.8+Math.random()*.7,.1,-3);for(let i=0;i<2;i++)spark(px,y,pz,4,-b.vx*.12+(Math.random()-.5)*5,2+Math.random()*4,-b.vz*.12+(Math.random()-.5)*5,.4,.25)}
       if((b.f||Math.abs(b.w)>.022)&&!paused)spark(q.q.position.x,.6,q.q.position.z,b.l,0,0,0,b.f?.34:.24,b.f>1?3.1:b.f?2.2:1.4)}
@@ -3066,7 +3066,7 @@ let nt;function flash(t,ms=3500){clearTimeout(nt);$('note').textContent=t;$('not
 
 /* ---------- online: the host's page runs the match, others send their barrier ---------- */
 // bump on every update, so each copy shows which build it is
-const VERSION='1.109';$('ver').textContent='Version '+VERSION;
+const VERSION='1.110';$('ver').textContent='Version '+VERSION;
 let room=null,net=null;
 // away from claude.ai (GitHub Pages or any other web host) there's no shared room service, so matches connect browser to browser
 // with PeerJS. The first page to open a match code becomes its hub. Everyone else connects to it, and the hub passes each
@@ -3231,7 +3231,7 @@ function clientPeers({peers,left}){if(!net||mode!='client')return;
     S.lm=cl(num(o.lm),0,120);S.ko=[0,1,2,3].map(i=>Array.isArray(o.ko)&&o.ko[i]?1:0);S.du=Array.isArray(o.du)?o.du.map(seat).filter(v=>v>=0):null;S.nx=num(o.nx);S.kn=num(o.kn)|0;S.ord=Array.isArray(o.ord)?o.ord.map(seat).filter(v=>v>=0):[];if(S.lm)S.t=S.du?0:Math.max(0,S.nx-S.el);
     S.p=[0,1,2,3].map(i=>i==s?mine:{x:cl(num(o.p[i][0]),-6,6),v:num(o.p[i][1]),h:num(o.p[i][2]),cd:1,np:1,ch:cl(num(o.p[i][3]),0,1),pw:cl(num(o.p[i][4]),0,1),wd:num(o.p[i][5]),fz:num(o.p[i][6]),sb:num(o.p[i][7]),st:num(o.p[i][8]),sl:cl(num(o.p[i][9]),-G,G),dh:num(o.p[i][10])?1:0,stn:cl(num(o.p[i][11]),0,4),sk:cl(num(o.p[i][12]),0,9)});mine.stn=cl(num(o.p[s][11]),0,4);mine.sk=cl(num(o.p[s][12]),0,9);mine.wd=num(o.p[s][5]);mine.fz=num(o.p[s][6]);mine.sb=num(o.p[s][7]);mine.st=num(o.p[s][8]);mine.sl=cl(num(o.p[s][9]),-G,G);if(!(net.dsT>performance.now()))mine.dh=num(o.p[s][10])?1:0;
     S.st=[0,1,2,3].map(i=>[0,1,2,3,4,5].map(j=>cl(num(o.st&&o.st[i]&&o.st[i][j])|0,0,999)));S.cl=o.cl?{n:num(o.cl.n),k:[3,4].includes(num(o.cl.k))?num(o.cl.k):0,s:seat(o.cl.s)}:{n:0,k:0,s:-1};
-    S.b=o.b.slice(0,9).map(b=>({i:num(b[0]),x:cl(num(b[1]),-14,14),z:cl(num(b[2]),-14,14),vx:cl(num(b[3]),-60,60),vz:cl(num(b[4]),-60,60),l:seat(b[5]),w:cl(num(b[6]),-3,3),d:num(b[7]),f:cl(num(b[8]),0,2),g:b[9]?1:0,rc:cl(num(b[10]),0,999)|0,fi:b[11]?1:0,spt:cl(num(b[12]),0,2),bc:num(b[13])>=0&&b[13]!=null?cl(num(b[13])|0,0,8):null,k:0}));
+    S.b=o.b.slice(0,9).map(b=>({i:num(b[0]),x:cl(num(b[1]),-14,14),z:cl(num(b[2]),-14,14),vx:cl(num(b[3]),-60,60),vz:cl(num(b[4]),-60,60),l:seat(b[5]),w:cl(num(b[6]),-3,3),d:num(b[7]),f:cl(num(b[8]),0,2),g:b[9]?1:0,rc:cl(num(b[10]),0,999)|0,fi:b[11]?1:0,spt:cl(num(b[12]),0,2),bc:num(b[13])>=0&&b[13]!=null?cl(num(b[13])|0,0,15):null,k:0}));
     S.cs=[0,1,2,3].map(i=>cl(num(Array.isArray(o.cs)&&o.cs[i])|0,0,3));{const lv=cl(num(o.lv)|0,0,3);if(lv!=S.lv){S.lv=lv;S.L=lvInit(lv)}if(lv)lvTake(S,o.L)}S.chp=o.chp?1:0;perks(S);net.rdv=[0,1,2,3].map(i=>Array.isArray(d.rd)&&d.rd[i]===1);
     if(net.pad){net.st=['play','chars','arena'].includes(d.st)?d.st:'lobby';if(d.rl)net.hrl=d.rl;if(net.st!='lobby'&&document.body.classList.contains('cfg'))cfg(null);ctl(d)}else{if(d.st=='arena'&&net.st!='arena'&&net.st!='play'){net.st='arena';if(CS3.on)CS3.close();LVS.open(true)}else if(d.st=='chars'&&net.st=='arena'){net.st='chars';LVS.close();CS3.open(true)}else if(d.st=='lobby'&&net.st=='arena'){net.st='lobby';LVS.close();show('pRoom')}
       if(net.st=='arena')LVS.host(num(d.al));if(d.st=='chars'&&net.st=='lobby'){net.st='chars';CS3.open(true)}else if(d.st=='lobby'&&net.st=='chars'){net.st='lobby';CS3.close()}else if(d.st=='lobby'&&net.st=='play'){net.st='lobby';show('pRoom');flash('The host went back to the lobby to change the rules.')}if(net.st=='lobby')lobby()}}catch(e){console.warn('bad state from host',e)}}
