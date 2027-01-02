@@ -12,5 +12,6 @@
     const low=ss(k/.75);sun.position.set(-14-18*low,30-20*low,10+2*low);
     {const g=set*(1-night);dusk[0].style.opacity=set*(.32-.26*night);dusk[1].style.opacity=g*.6;dusk[2].style.opacity=g*(.55+.2*Math.sin(tm*.6));dusk[3].style.opacity=g*.3}
     if(ap){ap.cm.copy(tri(AIR[9],AIR[10],AIR[11]));ap.co=.5+.1*set-.18*night}
+    if(ap)ap.city.emissiveIntensity=.05+.95*Math.max(set*.35,night);// the city's windows light up
     if(ap)for(const q of ap.pools)q.material.opacity=.05+.38*Math.max(set*.5,night);}
   const AIR=['#fff6e6','#ffac98','#8aa0e8','#dbeaff','#ffbcda','#6a6ab8','#9cc4e8','#e896b8','#141a38','#ffffff','#ffa8c8','#4a4a78'].map(C);

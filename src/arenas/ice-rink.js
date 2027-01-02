@@ -7,17 +7,18 @@
     const st=new T.CanvasTexture(sn);st.encoding=T.sRGBEncoding;st.wrapS=st.wrapT=T.RepeatWrapping;st.repeat.set(30,30);
     const gnd=mesh(new T.PlaneGeometry(320,320),new T.MeshStandardMaterial({map:st,roughness:.95,emissive:C('#b9cfe4'),emissiveIntensity:.45}),snowG,0,-7,0,0);gnd.rotation.x=-Math.PI/2;gnd.receiveShadow=true;
     const rock=mat('#6d7d96',{roughness:.9,flatShading:true}),rock2=mat('#55647c',{roughness:.9,flatShading:true}),cap=mat('#f7fbff',{roughness:.8,flatShading:true});
-    for(let i=0;i<16;i++){const a=i/16*6.2832+Math.random()*.25,d=62+Math.random()*26,r=13+Math.random()*12,h=20+Math.random()*20,x=Math.cos(a)*d,z=Math.sin(a)*d;
+    const peaks=[];// where each mountain stands and how wide it is, so nothing gets planted inside one
+    for(let i=0;i<16;i++){const a=i/16*6.2832+Math.random()*.25,r=13+Math.random()*12,d=Math.max(62+Math.random()*26,r+49),h=20+Math.random()*20,x=Math.cos(a)*d,z=Math.sin(a)*d;peaks.push([x,z,r]);
       const m=mesh(new T.ConeGeometry(r,h,7),i%2?rock:rock2,snowG,x,-7+h/2,z,0);m.rotation.y=Math.random()*3;/* each peak wears its own amount of snow, with a ragged lower edge and the odd long tongue running down */{const base=.2+Math.random()*.45,v=[],apex=[0,h/2,0],N=28,pt=[];for(let k=0;k<N;k++){const f=Math.floor(k/4),u=(k%4)/4,a0=f/7*6.2832,a1=(f+1)/7*6.2832,ex=(Math.sin(a0)*(1-u)+Math.sin(a1)*u)*r*1.015,ez=(Math.cos(a0)*(1-u)+Math.cos(a1)*u)*r*1.015,t=Math.min(.92,base*(k%2?.7+Math.random()*.3:1+Math.random()*.35)+(Math.random()<.08?.25:0));pt.push([ex*t,h/2-h*t+.08,ez*t])}for(let k=0;k<N;k++)v.push(...apex,...pt[k],...pt[(k+1)%N]);const gg=new T.BufferGeometry();gg.setAttribute('position',new T.Float32BufferAttribute(v,3));gg.computeVertexNormals();const c=mesh(gg,cap,snowG,x,-7+h/2,z,0);c.rotation.y=m.rotation.y}}
     const bark=mat('#5a3d2b'),pine=mat('#2f5a45',{flatShading:true}),frost=mat('#dcebf2',{flatShading:true});
     // a log cabin with a snowy roof, warm windows and a smoking chimney
-    const wood=mat('#7a4a2c',{roughness:.9}),wood2=mat('#5b3620',{roughness:.9}),glow=lit('#ffcf6e',1.4),roofS=mat('#f4f9fd',{roughness:.85});
+    const wood=mat('#7a4a2c',{roughness:.9}),wood2=mat('#5b3620',{roughness:.9}),glow=lit('#ffcf6e',1.4),roofS=mat('#8fb3d9',{roughness:.85}),ridgeS=mat('#ffffff',{roughness:.8});
     const cabin=(x,z,ry,k)=>{const c=new T.Group();c.position.set(x,-7,z);c.rotation.y=ry;c.scale.setScalar(k);snowG.add(c);mesh(new T.BoxGeometry(6,3.2,4.4),wood,c,0,1.6,0);for(let i=0;i<5;i++)mesh(new T.CylinderGeometry(.16,.16,6.2,8),wood2,c,0,.35+i*.65,2.22,0).rotation.z=Math.PI/2;
-      for(const sd of[-1,1]){const r=mesh(new T.BoxGeometry(6.8,.35,3.1),roofS,c,0,4.05,sd*1.15);r.rotation.x=sd*.62}mesh(new T.BoxGeometry(.7,1.6,.7),mat('#8d8a99'),c,1.8,4.8,-.6);
+      for(const sd of[-1,1]){const r=mesh(new T.BoxGeometry(6.8,.35,3.1),roofS,c,0,4.05,sd*1.15);r.rotation.x=sd*.62;for(const ex of[-3.42,3.42]){const e=mesh(new T.BoxGeometry(.16,.5,3.15),wood2,c,ex,4.05,sd*1.15,0);e.rotation.x=sd*.62}}mesh(new T.BoxGeometry(7,.4,.9),ridgeS,c,0,4.98,0,0);mesh(new T.BoxGeometry(.7,1.6,.7),mat('#8d8a99'),c,1.8,4.8,-.6);
       for(const wx of[-1.6,1.6])mesh(new T.PlaneGeometry(1,.9),glow,c,wx,1.9,2.36,0);mesh(new T.BoxGeometry(1,2,.1),wood2,c,0,1,2.25,0)};
     cabin(-36.5,-22,.5,1);cabin(33,-27,-.6,.9);
     // everything that has its place, so trees and boulders only go where there is room
-    const used=[[-36.5,-22,5],[33,-27,5],[-33,14,2],[28,16,2],[-37,-6,2],[22,-32,2],[39,4,2],[-30,24,6.5],[30,22,4.5],[-22,27,2]];for(let z=-30;z<=18;z+=4)used.push([-23.6,z,4]);for(let z=-10;z<=8;z+=3)used.push([31,z,3]);
+    const used=[[-36.5,-22,5],[33,-27,5],[-33,14,2],[28,16,2],[-37,-6,2],[22,-32,2],[39,4,2],[-30,24,6.5],[30,22,4.5],[-22,27,2],...peaks];for(let z=-30;z<=18;z+=4)used.push([-23.6,z,4]);for(let z=-10;z<=8;z+=3)used.push([31,z,3]);
     const spot=(d0,dd,r)=>{let x,z;for(let k=0;k<60;k++){const a=Math.random()*6.2832,d=d0+Math.random()*dd;x=Math.cos(a)*d;z=Math.sin(a)*d;if(used.every(u=>Math.hypot(x-u[0],z-u[1])>u[2]+r)){used.push([x,z,r]);return[x,z]}}return null};
     // snowmen with coal eyes, carrot noses and stick arms
     const snw=mat('#f7fbff',{roughness:.8}),coal=mat('#1b1528'),carrot=mat('#ff8a2a');

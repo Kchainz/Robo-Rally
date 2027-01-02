@@ -6,7 +6,9 @@
       d.style.webkitMaskImage=d.style.maskImage='radial-gradient(60% 72% at 50% 55%,transparent 60%,rgba(0,0,0,.7) 78%,#000 94%)';rn.domElement.after(d);return d})})();
   const NIGHT=['#8fa6e8','#4a5ca8','#141c40','#3fe0a8'].map(C);
   // the snow field stops glowing white, so the colors in the sky show on it
-  const snowM=n=>{const m=snowG.children[0].material;m.emissiveIntensity=.45*(1-.92*n);m.color.setRGB(1-.62*n,1-.55*n,1-.36*n)};
+  // by day the dark veil round the arena is almost lifted, so the snow is white; it comes back with the night
+  let snowVeil=.34;const snowM=n=>{const m=snowG.children[0].material;snowVeil=.05+.29*n;m.emissiveIntensity=DAYSNOW[3]+(.036-DAYSNOW[3])*n;m.color.setRGB(...[.38,.45,.64].map((v,i)=>DAYSNOW[i]+(v-DAYSNOW[i])*n))};
+  const DAYSNOW=[.46,.52,.7,.15];// the snow's own color and glow by day
   function iceSky(dt){const on=lvOn==1&&mode!='demo';if(!on){if(polarK){polarK=0;for(const d of aur)d.style.opacity=0;snowM(0)}return}
     const d=S.ph=='count'?0:S.ph=='over'?.9:progLin(S);polarK+=(d-polarK)*Math.min(1,dt*(Math.abs(d-polarK)>.3?8:.5))||1e-6;const x=cl((polarK-.12)/.55,0,1),n=x*x*(3-2*x),w=.5+.5*Math.sin(tm*.23);
     sun.color.lerp(NIGHT[0],n*.8);sun.intensity*=1-.42*n;hemi.color.lerp(NIGHT[1].clone().lerp(NIGHT[3],w*.45),n*.85);hemi.intensity=.8-.16*n;sc.background.lerp(NIGHT[2],n);sc.fog.color.copy(sc.background);snowM(n);

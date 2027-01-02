@@ -75,6 +75,17 @@
     mesh(new T.PlaneGeometry(200,62),new T.MeshBasicMaterial({map:wt,fog:false}),wall,0,24,-47,0);mesh(new T.BoxGeometry(206,6,3),mat('#2a2438'),wall,0,-4,-46,0);mesh(new T.BoxGeometry(206,3,3),mat('#2a2438'),wall,0,55,-46,0);
     // moonlight falling through the panes onto the floor
     const sm=new T.MeshBasicMaterial({color:C('#8fa8ff'),transparent:true,opacity:.07,blending:T.AdditiveBlending,depthWrite:false});for(let i=-3;i<=3;i++){const q=mesh(new T.PlaneGeometry(9,60),sm,sc,i*24+6,-6.9,-14,0);q.rotation.set(-Math.PI/2,0,.35)}}
+  // the other three walls: dark steel panels with ribs, a hazard stripe, vents and a loading door, fading into the dark up high.
+  // They only show from inside the room, so a camera that sits farther out still sees in
+  {const c=document.createElement('canvas');c.width=1024;c.height=768;const w=c.getContext('2d'),box=(x,y,a,b,k)=>{w.fillStyle=k;w.fillRect(x,y,a,b)};box(0,0,1024,768,'#3b3152');
+    for(let x=0;x<1024;x+=128)for(let y=0;y<768;y+=192){box(x+4,y+4,120,184,['#41365a','#372d4d','#3d3355'][(x/128*2+y/192)%3]);box(x+4,y+4,120,3,'#554872');w.fillStyle='#2a2240';for(const u of[14,114])for(const v of[16,176]){w.beginPath();w.arc(x+u,y+v,4,0,7);w.fill()}}
+    for(const x of[0,512])for(const[o,k]of[[0,'#231b36'],[6,'#4f4369'],[24,'#2b2240']])box(x+o,0,o==6?18:10,768,k);
+    /* the loading door, with its stripes and lamp */box(150,470,250,298,'#1a1428');for(let y=484;y<768;y+=26)box(160,y,230,20,'#2f2742');w.save();w.beginPath();w.rect(136,452,278,18);w.clip();box(136,452,278,18,'#1b1528');w.fillStyle='#d9a11a';for(let x=120;x<430;x+=36){w.beginPath();w.moveTo(x,470);w.lineTo(x+18,470);w.lineTo(x+36,452);w.lineTo(x+18,452);w.fill()}w.restore();box(262,424,26,12,'#ffb347');
+    /* vents, a pipe run and two lit office windows */for(const x of[610,820]){box(x,560,120,90,'#1f1830');for(let y=570;y<645;y+=14)box(x+8,y,104,6,'#4a3f63')}box(0,392,1024,14,'#8a5636');box(0,392,1024,4,'#b5764c');for(let x=40;x<1024;x+=170)box(x,386,14,26,'#5d5470');
+    for(const x of[600,720,840]){box(x,250,96,70,'#1a1428');box(x+6,256,84,58,x==720?'#4a3f63':'#d9a860');box(x+45,256,5,58,'#1a1428')}
+    const dark=w.createLinearGradient(0,0,0,768);dark.addColorStop(0,'rgba(20,14,32,1)');dark.addColorStop(.28,'rgba(20,14,32,.75)');dark.addColorStop(.75,'rgba(20,14,32,0)');w.fillStyle=dark;w.fillRect(0,0,1024,768);
+    const t=new T.CanvasTexture(c);t.encoding=T.sRGBEncoding;t.wrapS=T.RepeatWrapping;t.repeat.x=2;t.anisotropy=4;const m=new T.MeshBasicMaterial({map:t,fog:false}),geo=new T.PlaneGeometry(106,42);
+    for(const[x,z,ry]of[[0,53,Math.PI],[53,0,-Math.PI/2],[-53,0,Math.PI/2]])mesh(geo,m,sc,x,14,z,0).rotation.y=ry}
   // overhead cranes in two far corners: an arm sweeps slowly back and forth, a crate swinging on its cable
   const cranes=[[34,-21,-1.87],[-32.5,8,1.37]].map(([x,z,a0],i)=>{const t1=mesh(new T.CylinderGeometry(.9,1.3,20,12),mat('#f5b81c',{roughness:.5}),sc,x,3,z,0),t2=mesh(new T.BoxGeometry(2.6,1.2,2.6),mat('#2a2438'),sc,x,13.4,z,0);
     const arm=new T.Group();arm.position.set(x,13.6,z);sc.add(arm);mesh(new T.BoxGeometry(18,1,1.2),mat('#f5b81c',{roughness:.5}),arm,8,0,0,0);for(let k=0;k<6;k++)mesh(new T.BoxGeometry(.25,1.05,1.25),mat('#1b1528'),arm,1.5+k*2.8,0,0,0);mesh(new T.BoxGeometry(4,1.6,2.2),mat('#8f86a8'),arm,-2.4,0,0,0);
