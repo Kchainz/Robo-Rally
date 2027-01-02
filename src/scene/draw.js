@@ -144,7 +144,7 @@
     if(!lowQ)for(const d of drones){const a=tm*d.sp+d.ph,x=d.cx+d.rx*Math.cos(a),z=d.cz+d.rz*Math.sin(a),dx=-d.rx*Math.sin(a),dz=d.rz*Math.cos(a);d.q.position.set(x,-6.95,z);d.q.rotation.y=Math.atan2(-dx,-dz);d.br.rotation.y+=dt*20;d.lm.color.setScalar(Math.sin(tm*6+d.ph)>0?1:.25)}
     for(const l of leds){const k=l.scr?.55+.45*Math.sin(tm*l.sp+l.ph)*Math.sin(tm*7.3+l.ph):(Math.sin(tm*l.sp+l.ph)>.2?1:.18);l.m.color.copy(l.c).multiplyScalar(k)}
     for(const b of beacons){b.beam.rotation.y=tm*2.4+b.ph;b.m.emissiveIntensity=.8+.6*Math.max(0,Math.sin(tm*4.8+b.ph*2))}
-    veilK+=((mode=='demo'?0:1)-veilK)*Math.min(1,dt*1.5);veilM.opacity=.34*veilK;veil.visible=veilK>.01;
+    veilK+=((mode=='demo'?0:1)-veilK)*Math.min(1,dt*1.5);veilM.opacity=(lvOn==1&&mode!='demo'?snowVeil:.34)*veilK;veil.visible=veilK>.01;
     rimL.forEach((m,i)=>{const w=((i/64*4-tm*.35)%4+4)%4,k=.5+.5*Math.sin(i*.9-tm*9),g=Math.min(1,rallyK*.55+glowK*.6);m.color.copy(DIM).lerp(CC[w|0],Math.min(1,(.25+.75*k*k)*(1-.35*veilK)+g)).lerp(CW,g*.35)});
     {const r=mode!='demo'&&S.ph=='play'?Math.max(0,...S.b.map(b=>b.rc|0)):0,tk=r<5?0:Math.min(1,(r-4)/14),tp=r<8?0:Math.min(1,(r-7)/12);
      rallyK+=(tk-rallyK)*Math.min(1,dt*(tk>rallyK?.8:2.5));glowK=Math.max(0,glowK-dt*1.6);push+=(tp-push)*Math.min(1,dt*(snapT>0?9:tp>push?.35:1.5));snapT=Math.max(0,snapT-dt);

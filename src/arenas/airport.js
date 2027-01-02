@@ -16,6 +16,13 @@
       const fin=B(b,.24,3.8,2.4,stripe,0,2.8,9.6);fin.rotation.x=.45;B(b,2.3,.55,1,gl,0,.75,-7.6).rotation.x=.45;
       const gear=G(q);for(const[x,z]of[[0,-6],[-1.3,1.4],[1.3,1.4]]){B(gear,.18,1.5,.18,gy,x,-2.2,z);for(const o of[-.22,.22]){const w=Cy(gear,.48,.48,.3,dk,x+o,-2.85,z,12);w.rotation.z=Math.PI/2}}bake(b);bake(gear);q.gear=gear;return q};
     const parked=liner(g,bl);parked.position.set(-30.4,-3.6,4);
+    // behind the near goal: two more airliners waiting on the far apron, and a low city skyline all round the horizon
+    for(const[x,z,ry,c]of[[-13,47,.35,rd],[14,50,-.3,yl]]){const q=liner(g,c);q.position.set(x,-3.6,z);q.rotation.y=ry;const s=mesh(new T.CircleGeometry(1,24),new T.MeshBasicMaterial({color:0x0c0816,transparent:true,opacity:.38,depthWrite:false}),q,0,-3.34,1,0);s.rotation.x=-Math.PI/2;s.scale.set(3.6,10,1)}
+    {const c=document.createElement('canvas'),e=document.createElement('canvas');c.width=e.width=2048;c.height=e.height=128;const x=c.getContext('2d'),y=e.getContext('2d');y.fillStyle='#000';y.fillRect(0,0,2048,128);
+      for(const[col,lo,hi]of[['#8fa3bd',30,70],['#6d809c',14,48]])for(let u=0;u<2048;){const w=Math.min(2048-u,18+Math.random()*52),h=lo+Math.random()*(hi-lo);x.fillStyle=col;x.fillRect(u,128-h,w,h);if(Math.random()<.2)x.fillRect(u+w/2-1,128-h-12,3,12);y.fillStyle='#000';y.fillRect(u,128-h,w,h);
+        for(let v=128-h+5;v<124;v+=8)for(let k=u+4;k<u+w-5;k+=7)if(Math.random()<.45){x.fillStyle='rgba(225,240,255,.35)';x.fillRect(k,v,3,4);y.fillStyle='#ffd98a';y.fillRect(k,v,3,4)}u+=w+(Math.random()<.25?8:0)}
+      const tx=q=>{const t=new T.CanvasTexture(q);t.encoding=T.sRGBEncoding;t.wrapS=T.RepeatWrapping;t.repeat.x=2;t.anisotropy=8;return t};
+      ap.city=new T.MeshStandardMaterial({map:tx(c),emissiveMap:tx(e),emissive:C('#ffffff'),emissiveIntensity:.05,roughness:1,alphaTest:.5,side:T.BackSide});mesh(new T.CylinderGeometry(92,92,17,64,1,true),ap.city,g,0,1.5,0,0)}
     ap.jet=liner(g,rd);ap.jet.scale.setScalar(.6);ap.jt=8;
     // the terminal along the far side: a glass front, a flat roof and a departures board
     const tm2=G(g);B(tm2,7,6.6,42,conc,37,-3.7,-4);B(tm2,7.8,.5,42.6,dk,36.8,-.15,-4);for(let k=0;k<17;k++){B(tm2,.14,3.6,2,gl,33.45,-4,-23.5+k*2.45);B(tm2,.18,.5,2,win,33.45,-1.6,-23.5+k*2.45)}

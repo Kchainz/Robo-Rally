@@ -1222,6 +1222,17 @@ function makeGfx(){
     mesh(new T.PlaneGeometry(200,62),new T.MeshBasicMaterial({map:wt,fog:false}),wall,0,24,-47,0);mesh(new T.BoxGeometry(206,6,3),mat('#2a2438'),wall,0,-4,-46,0);mesh(new T.BoxGeometry(206,3,3),mat('#2a2438'),wall,0,55,-46,0);
     // moonlight falling through the panes onto the floor
     const sm=new T.MeshBasicMaterial({color:C('#8fa8ff'),transparent:true,opacity:.07,blending:T.AdditiveBlending,depthWrite:false});for(let i=-3;i<=3;i++){const q=mesh(new T.PlaneGeometry(9,60),sm,sc,i*24+6,-6.9,-14,0);q.rotation.set(-Math.PI/2,0,.35)}}
+  // the other three walls: dark steel panels with ribs, a hazard stripe, vents and a loading door, fading into the dark up high.
+  // They only show from inside the room, so a camera that sits farther out still sees in
+  {const c=document.createElement('canvas');c.width=1024;c.height=768;const w=c.getContext('2d'),box=(x,y,a,b,k)=>{w.fillStyle=k;w.fillRect(x,y,a,b)};box(0,0,1024,768,'#3b3152');
+    for(let x=0;x<1024;x+=128)for(let y=0;y<768;y+=192){box(x+4,y+4,120,184,['#41365a','#372d4d','#3d3355'][(x/128*2+y/192)%3]);box(x+4,y+4,120,3,'#554872');w.fillStyle='#2a2240';for(const u of[14,114])for(const v of[16,176]){w.beginPath();w.arc(x+u,y+v,4,0,7);w.fill()}}
+    for(const x of[0,512])for(const[o,k]of[[0,'#231b36'],[6,'#4f4369'],[24,'#2b2240']])box(x+o,0,o==6?18:10,768,k);
+    /* the loading door, with its stripes and lamp */box(150,470,250,298,'#1a1428');for(let y=484;y<768;y+=26)box(160,y,230,20,'#2f2742');w.save();w.beginPath();w.rect(136,452,278,18);w.clip();box(136,452,278,18,'#1b1528');w.fillStyle='#d9a11a';for(let x=120;x<430;x+=36){w.beginPath();w.moveTo(x,470);w.lineTo(x+18,470);w.lineTo(x+36,452);w.lineTo(x+18,452);w.fill()}w.restore();box(262,424,26,12,'#ffb347');
+    /* vents, a pipe run and two lit office windows */for(const x of[610,820]){box(x,560,120,90,'#1f1830');for(let y=570;y<645;y+=14)box(x+8,y,104,6,'#4a3f63')}box(0,392,1024,14,'#8a5636');box(0,392,1024,4,'#b5764c');for(let x=40;x<1024;x+=170)box(x,386,14,26,'#5d5470');
+    for(const x of[600,720,840]){box(x,250,96,70,'#1a1428');box(x+6,256,84,58,x==720?'#4a3f63':'#d9a860');box(x+45,256,5,58,'#1a1428')}
+    const dark=w.createLinearGradient(0,0,0,768);dark.addColorStop(0,'rgba(20,14,32,1)');dark.addColorStop(.28,'rgba(20,14,32,.75)');dark.addColorStop(.75,'rgba(20,14,32,0)');w.fillStyle=dark;w.fillRect(0,0,1024,768);
+    const t=new T.CanvasTexture(c);t.encoding=T.sRGBEncoding;t.wrapS=T.RepeatWrapping;t.repeat.x=2;t.anisotropy=4;const m=new T.MeshBasicMaterial({map:t,fog:false}),geo=new T.PlaneGeometry(106,42);
+    for(const[x,z,ry]of[[0,53,Math.PI],[53,0,-Math.PI/2],[-53,0,Math.PI/2]])mesh(geo,m,sc,x,14,z,0).rotation.y=ry}
   // overhead cranes in two far corners: an arm sweeps slowly back and forth, a crate swinging on its cable
   const cranes=[[34,-21,-1.87],[-32.5,8,1.37]].map(([x,z,a0],i)=>{const t1=mesh(new T.CylinderGeometry(.9,1.3,20,12),mat('#f5b81c',{roughness:.5}),sc,x,3,z,0),t2=mesh(new T.BoxGeometry(2.6,1.2,2.6),mat('#2a2438'),sc,x,13.4,z,0);
     const arm=new T.Group();arm.position.set(x,13.6,z);sc.add(arm);mesh(new T.BoxGeometry(18,1,1.2),mat('#f5b81c',{roughness:.5}),arm,8,0,0,0);for(let k=0;k<6;k++)mesh(new T.BoxGeometry(.25,1.05,1.25),mat('#1b1528'),arm,1.5+k*2.8,0,0,0);mesh(new T.BoxGeometry(4,1.6,2.2),mat('#8f86a8'),arm,-2.4,0,0,0);
@@ -1369,17 +1380,18 @@ function makeGfx(){
     const st=new T.CanvasTexture(sn);st.encoding=T.sRGBEncoding;st.wrapS=st.wrapT=T.RepeatWrapping;st.repeat.set(30,30);
     const gnd=mesh(new T.PlaneGeometry(320,320),new T.MeshStandardMaterial({map:st,roughness:.95,emissive:C('#b9cfe4'),emissiveIntensity:.45}),snowG,0,-7,0,0);gnd.rotation.x=-Math.PI/2;gnd.receiveShadow=true;
     const rock=mat('#6d7d96',{roughness:.9,flatShading:true}),rock2=mat('#55647c',{roughness:.9,flatShading:true}),cap=mat('#f7fbff',{roughness:.8,flatShading:true});
-    for(let i=0;i<16;i++){const a=i/16*6.2832+Math.random()*.25,d=62+Math.random()*26,r=13+Math.random()*12,h=20+Math.random()*20,x=Math.cos(a)*d,z=Math.sin(a)*d;
+    const peaks=[];// where each mountain stands and how wide it is, so nothing gets planted inside one
+    for(let i=0;i<16;i++){const a=i/16*6.2832+Math.random()*.25,r=13+Math.random()*12,d=Math.max(62+Math.random()*26,r+49),h=20+Math.random()*20,x=Math.cos(a)*d,z=Math.sin(a)*d;peaks.push([x,z,r]);
       const m=mesh(new T.ConeGeometry(r,h,7),i%2?rock:rock2,snowG,x,-7+h/2,z,0);m.rotation.y=Math.random()*3;/* each peak wears its own amount of snow, with a ragged lower edge and the odd long tongue running down */{const base=.2+Math.random()*.45,v=[],apex=[0,h/2,0],N=28,pt=[];for(let k=0;k<N;k++){const f=Math.floor(k/4),u=(k%4)/4,a0=f/7*6.2832,a1=(f+1)/7*6.2832,ex=(Math.sin(a0)*(1-u)+Math.sin(a1)*u)*r*1.015,ez=(Math.cos(a0)*(1-u)+Math.cos(a1)*u)*r*1.015,t=Math.min(.92,base*(k%2?.7+Math.random()*.3:1+Math.random()*.35)+(Math.random()<.08?.25:0));pt.push([ex*t,h/2-h*t+.08,ez*t])}for(let k=0;k<N;k++)v.push(...apex,...pt[k],...pt[(k+1)%N]);const gg=new T.BufferGeometry();gg.setAttribute('position',new T.Float32BufferAttribute(v,3));gg.computeVertexNormals();const c=mesh(gg,cap,snowG,x,-7+h/2,z,0);c.rotation.y=m.rotation.y}}
     const bark=mat('#5a3d2b'),pine=mat('#2f5a45',{flatShading:true}),frost=mat('#dcebf2',{flatShading:true});
     // a log cabin with a snowy roof, warm windows and a smoking chimney
-    const wood=mat('#7a4a2c',{roughness:.9}),wood2=mat('#5b3620',{roughness:.9}),glow=lit('#ffcf6e',1.4),roofS=mat('#f4f9fd',{roughness:.85});
+    const wood=mat('#7a4a2c',{roughness:.9}),wood2=mat('#5b3620',{roughness:.9}),glow=lit('#ffcf6e',1.4),roofS=mat('#8fb3d9',{roughness:.85}),ridgeS=mat('#ffffff',{roughness:.8});
     const cabin=(x,z,ry,k)=>{const c=new T.Group();c.position.set(x,-7,z);c.rotation.y=ry;c.scale.setScalar(k);snowG.add(c);mesh(new T.BoxGeometry(6,3.2,4.4),wood,c,0,1.6,0);for(let i=0;i<5;i++)mesh(new T.CylinderGeometry(.16,.16,6.2,8),wood2,c,0,.35+i*.65,2.22,0).rotation.z=Math.PI/2;
-      for(const sd of[-1,1]){const r=mesh(new T.BoxGeometry(6.8,.35,3.1),roofS,c,0,4.05,sd*1.15);r.rotation.x=sd*.62}mesh(new T.BoxGeometry(.7,1.6,.7),mat('#8d8a99'),c,1.8,4.8,-.6);
+      for(const sd of[-1,1]){const r=mesh(new T.BoxGeometry(6.8,.35,3.1),roofS,c,0,4.05,sd*1.15);r.rotation.x=sd*.62;for(const ex of[-3.42,3.42]){const e=mesh(new T.BoxGeometry(.16,.5,3.15),wood2,c,ex,4.05,sd*1.15,0);e.rotation.x=sd*.62}}mesh(new T.BoxGeometry(7,.4,.9),ridgeS,c,0,4.98,0,0);mesh(new T.BoxGeometry(.7,1.6,.7),mat('#8d8a99'),c,1.8,4.8,-.6);
       for(const wx of[-1.6,1.6])mesh(new T.PlaneGeometry(1,.9),glow,c,wx,1.9,2.36,0);mesh(new T.BoxGeometry(1,2,.1),wood2,c,0,1,2.25,0)};
     cabin(-36.5,-22,.5,1);cabin(33,-27,-.6,.9);
     // everything that has its place, so trees and boulders only go where there is room
-    const used=[[-36.5,-22,5],[33,-27,5],[-33,14,2],[28,16,2],[-37,-6,2],[22,-32,2],[39,4,2],[-30,24,6.5],[30,22,4.5],[-22,27,2]];for(let z=-30;z<=18;z+=4)used.push([-23.6,z,4]);for(let z=-10;z<=8;z+=3)used.push([31,z,3]);
+    const used=[[-36.5,-22,5],[33,-27,5],[-33,14,2],[28,16,2],[-37,-6,2],[22,-32,2],[39,4,2],[-30,24,6.5],[30,22,4.5],[-22,27,2],...peaks];for(let z=-30;z<=18;z+=4)used.push([-23.6,z,4]);for(let z=-10;z<=8;z+=3)used.push([31,z,3]);
     const spot=(d0,dd,r)=>{let x,z;for(let k=0;k<60;k++){const a=Math.random()*6.2832,d=d0+Math.random()*dd;x=Math.cos(a)*d;z=Math.sin(a)*d;if(used.every(u=>Math.hypot(x-u[0],z-u[1])>u[2]+r)){used.push([x,z,r]);return[x,z]}}return null};
     // snowmen with coal eyes, carrot noses and stick arms
     const snw=mat('#f7fbff',{roughness:.8}),coal=mat('#1b1528'),carrot=mat('#ff8a2a');
@@ -1744,6 +1756,13 @@ function makeGfx(){
       const fin=B(b,.24,3.8,2.4,stripe,0,2.8,9.6);fin.rotation.x=.45;B(b,2.3,.55,1,gl,0,.75,-7.6).rotation.x=.45;
       const gear=G(q);for(const[x,z]of[[0,-6],[-1.3,1.4],[1.3,1.4]]){B(gear,.18,1.5,.18,gy,x,-2.2,z);for(const o of[-.22,.22]){const w=Cy(gear,.48,.48,.3,dk,x+o,-2.85,z,12);w.rotation.z=Math.PI/2}}bake(b);bake(gear);q.gear=gear;return q};
     const parked=liner(g,bl);parked.position.set(-30.4,-3.6,4);
+    // behind the near goal: two more airliners waiting on the far apron, and a low city skyline all round the horizon
+    for(const[x,z,ry,c]of[[-13,47,.35,rd],[14,50,-.3,yl]]){const q=liner(g,c);q.position.set(x,-3.6,z);q.rotation.y=ry;const s=mesh(new T.CircleGeometry(1,24),new T.MeshBasicMaterial({color:0x0c0816,transparent:true,opacity:.38,depthWrite:false}),q,0,-3.34,1,0);s.rotation.x=-Math.PI/2;s.scale.set(3.6,10,1)}
+    {const c=document.createElement('canvas'),e=document.createElement('canvas');c.width=e.width=2048;c.height=e.height=128;const x=c.getContext('2d'),y=e.getContext('2d');y.fillStyle='#000';y.fillRect(0,0,2048,128);
+      for(const[col,lo,hi]of[['#8fa3bd',30,70],['#6d809c',14,48]])for(let u=0;u<2048;){const w=Math.min(2048-u,18+Math.random()*52),h=lo+Math.random()*(hi-lo);x.fillStyle=col;x.fillRect(u,128-h,w,h);if(Math.random()<.2)x.fillRect(u+w/2-1,128-h-12,3,12);y.fillStyle='#000';y.fillRect(u,128-h,w,h);
+        for(let v=128-h+5;v<124;v+=8)for(let k=u+4;k<u+w-5;k+=7)if(Math.random()<.45){x.fillStyle='rgba(225,240,255,.35)';x.fillRect(k,v,3,4);y.fillStyle='#ffd98a';y.fillRect(k,v,3,4)}u+=w+(Math.random()<.25?8:0)}
+      const tx=q=>{const t=new T.CanvasTexture(q);t.encoding=T.sRGBEncoding;t.wrapS=T.RepeatWrapping;t.repeat.x=2;t.anisotropy=8;return t};
+      ap.city=new T.MeshStandardMaterial({map:tx(c),emissiveMap:tx(e),emissive:C('#ffffff'),emissiveIntensity:.05,roughness:1,alphaTest:.5,side:T.BackSide});mesh(new T.CylinderGeometry(92,92,17,64,1,true),ap.city,g,0,1.5,0,0)}
     ap.jet=liner(g,rd);ap.jet.scale.setScalar(.6);ap.jt=8;
     // the terminal along the far side: a glass front, a flat roof and a departures board
     const tm2=G(g);B(tm2,7,6.6,42,conc,37,-3.7,-4);B(tm2,7.8,.5,42.6,dk,36.8,-.15,-4);for(let k=0;k<17;k++){B(tm2,.14,3.6,2,gl,33.45,-4,-23.5+k*2.45);B(tm2,.18,.5,2,win,33.45,-1.6,-23.5+k*2.45)}
@@ -2198,6 +2217,7 @@ function makeGfx(){
     const low=ss(k/.75);sun.position.set(-14-18*low,30-20*low,10+2*low);
     {const g=set*(1-night);dusk[0].style.opacity=set*(.32-.26*night);dusk[1].style.opacity=g*.6;dusk[2].style.opacity=g*(.55+.2*Math.sin(tm*.6));dusk[3].style.opacity=g*.3}
     if(ap){ap.cm.copy(tri(AIR[9],AIR[10],AIR[11]));ap.co=.5+.1*set-.18*night}
+    if(ap)ap.city.emissiveIntensity=.05+.95*Math.max(set*.35,night);// the city's windows light up
     if(ap)for(const q of ap.pools)q.material.opacity=.05+.38*Math.max(set*.5,night);}
   const AIR=['#fff6e6','#ffac98','#8aa0e8','#dbeaff','#ffbcda','#6a6ab8','#9cc4e8','#e896b8','#141a38','#ffffff','#ffa8c8','#4a4a78'].map(C);
   // the ice rink: night falls as the match goes on and the northern lights come out, round the edges of the screen
@@ -2208,7 +2228,9 @@ function makeGfx(){
       d.style.webkitMaskImage=d.style.maskImage='radial-gradient(60% 72% at 50% 55%,transparent 60%,rgba(0,0,0,.7) 78%,#000 94%)';rn.domElement.after(d);return d})})();
   const NIGHT=['#8fa6e8','#4a5ca8','#141c40','#3fe0a8'].map(C);
   // the snow field stops glowing white, so the colors in the sky show on it
-  const snowM=n=>{const m=snowG.children[0].material;m.emissiveIntensity=.45*(1-.92*n);m.color.setRGB(1-.62*n,1-.55*n,1-.36*n)};
+  // by day the dark veil round the arena is almost lifted, so the snow is white; it comes back with the night
+  let snowVeil=.34;const snowM=n=>{const m=snowG.children[0].material;snowVeil=.05+.29*n;m.emissiveIntensity=DAYSNOW[3]+(.036-DAYSNOW[3])*n;m.color.setRGB(...[.38,.45,.64].map((v,i)=>DAYSNOW[i]+(v-DAYSNOW[i])*n))};
+  const DAYSNOW=[.46,.52,.7,.15];// the snow's own color and glow by day
   function iceSky(dt){const on=lvOn==1&&mode!='demo';if(!on){if(polarK){polarK=0;for(const d of aur)d.style.opacity=0;snowM(0)}return}
     const d=S.ph=='count'?0:S.ph=='over'?.9:progLin(S);polarK+=(d-polarK)*Math.min(1,dt*(Math.abs(d-polarK)>.3?8:.5))||1e-6;const x=cl((polarK-.12)/.55,0,1),n=x*x*(3-2*x),w=.5+.5*Math.sin(tm*.23);
     sun.color.lerp(NIGHT[0],n*.8);sun.intensity*=1-.42*n;hemi.color.lerp(NIGHT[1].clone().lerp(NIGHT[3],w*.45),n*.85);hemi.intensity=.8-.16*n;sc.background.lerp(NIGHT[2],n);sc.fog.color.copy(sc.background);snowM(n);
@@ -2424,7 +2446,7 @@ function makeGfx(){
     if(!lowQ)for(const d of drones){const a=tm*d.sp+d.ph,x=d.cx+d.rx*Math.cos(a),z=d.cz+d.rz*Math.sin(a),dx=-d.rx*Math.sin(a),dz=d.rz*Math.cos(a);d.q.position.set(x,-6.95,z);d.q.rotation.y=Math.atan2(-dx,-dz);d.br.rotation.y+=dt*20;d.lm.color.setScalar(Math.sin(tm*6+d.ph)>0?1:.25)}
     for(const l of leds){const k=l.scr?.55+.45*Math.sin(tm*l.sp+l.ph)*Math.sin(tm*7.3+l.ph):(Math.sin(tm*l.sp+l.ph)>.2?1:.18);l.m.color.copy(l.c).multiplyScalar(k)}
     for(const b of beacons){b.beam.rotation.y=tm*2.4+b.ph;b.m.emissiveIntensity=.8+.6*Math.max(0,Math.sin(tm*4.8+b.ph*2))}
-    veilK+=((mode=='demo'?0:1)-veilK)*Math.min(1,dt*1.5);veilM.opacity=.34*veilK;veil.visible=veilK>.01;
+    veilK+=((mode=='demo'?0:1)-veilK)*Math.min(1,dt*1.5);veilM.opacity=(lvOn==1&&mode!='demo'?snowVeil:.34)*veilK;veil.visible=veilK>.01;
     rimL.forEach((m,i)=>{const w=((i/64*4-tm*.35)%4+4)%4,k=.5+.5*Math.sin(i*.9-tm*9),g=Math.min(1,rallyK*.55+glowK*.6);m.color.copy(DIM).lerp(CC[w|0],Math.min(1,(.25+.75*k*k)*(1-.35*veilK)+g)).lerp(CW,g*.35)});
     {const r=mode!='demo'&&S.ph=='play'?Math.max(0,...S.b.map(b=>b.rc|0)):0,tk=r<5?0:Math.min(1,(r-4)/14),tp=r<8?0:Math.min(1,(r-7)/12);
      rallyK+=(tk-rallyK)*Math.min(1,dt*(tk>rallyK?.8:2.5));glowK=Math.max(0,glowK-dt*1.6);push+=(tp-push)*Math.min(1,dt*(snapT>0?9:tp>push?.35:1.5));snapT=Math.max(0,snapT-dt);
@@ -3066,7 +3088,7 @@ let nt;function flash(t,ms=3500){clearTimeout(nt);$('note').textContent=t;$('not
 
 /* ---------- online: the host's page runs the match, others send their barrier ---------- */
 // bump on every update, so each copy shows which build it is
-const VERSION='1.111';$('ver').textContent='Version '+VERSION;
+const VERSION='1.112';$('ver').textContent='Version '+VERSION;
 let room=null,net=null;
 // away from claude.ai (GitHub Pages or any other web host) there's no shared room service, so matches connect browser to browser
 // with PeerJS. The first page to open a match code becomes its hub. Everyone else connects to it, and the hub passes each
