@@ -31,7 +31,7 @@ function rules() {
 }
 
 // the page under test is the real index.html, plus a small window into its insides where the tuning panel would go
-const PROBE = `window.__t={get S(){return S},get mode(){return mode},get net(){return net},get gfx(){return gfx},get done(){return endShown},
+const PROBE = `window.__t={get S(){return S},get mode(){return mode},get net(){return net},get gfx(){return gfx},get done(){return endShown},bomb(){const S=__t.S,b=S.b.find(b=>!b.out);if(!b)return'no ball';b.bc=TN.bombN;for(;b.bc>=0;b.bc--){gfx.draw(.001);let ok=0;gfx.scene.traverse(o=>{if(o.isSprite&&o.visible&&o.parent.visible&&o.material.map)ok=1});if(!ok)return'no number on a bomb at '+b.bc}b.bc=null;return''},
   run(sec){for(let i=0;i<sec*20&&!endShown;i++)frame(last+50,false)}};`;
 const MIME = { '.html': 'text/html', '.js': 'text/javascript', '.mp3': 'audio/mpeg' };
 function serve() {
@@ -107,6 +107,7 @@ const clean = p => need(!p.errors.length, 'page error: ' + p.errors[0]);
       await until(p, () => __t.mode === 'local', null, 'the match'); need(await p.evaluate(() => __t.S.lv) === v, 'the wrong arena opened');
       await p.evaluate(() => __t.run(20)); const m = await p.evaluate(() => ({ ph: __t.S.ph, el: __t.S.el, calls: __t.gfx.renderer.info.render.calls }));
       need(m.el > 5, 'the match did not start'); need(m.calls > 20, 'almost nothing was drawn');
+      if (v === 0) { const b = await p.evaluate(() => { for (let i = 0; i < 40 && !__t.S.b.some(b => !b.out); i++) __t.run(.1); return __t.bomb(); }); need(!b, b); }
       for (let i = 0; i < 20 && !await p.evaluate(() => __t.done); i++) await p.evaluate(() => __t.run(10));
       need(await p.evaluate(() => __t.done), 'the match never finished');
       await until(p, () => !document.querySelector('#pEnd').hidden, null, 'the results'); clean(p);
