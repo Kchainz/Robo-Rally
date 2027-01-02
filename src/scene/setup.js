@@ -1,0 +1,12 @@
+  const T=THREE,rn=new T.WebGLRenderer({antialias:true,powerPreference:'high-performance'});
+  rn.setPixelRatio(Math.min(2,devicePixelRatio||1));rn.outputEncoding=T.sRGBEncoding;rn.shadowMap.enabled=true;rn.shadowMap.type=T.PCFSoftShadowMap;
+  $('stage').prepend(rn.domElement);
+  const C=h=>new T.Color(h).convertSRGBToLinear();
+  const sc=new T.Scene();sc.background=C('#2a2138');sc.fog=new T.Fog(sc.background,46,95);
+  const cam=new T.PerspectiveCamera(34,1,1,200);cam.aim=new T.Vector3();
+  const mat=(h,o={})=>new T.MeshStandardMaterial(Object.assign({color:C(h),roughness:.6},o));
+  const lit=(h,k=.9)=>mat(h,{emissive:C(h),emissiveIntensity:k});
+  const mesh=(g,m,p,x=0,y=0,z=0,sh=1)=>{const a=new T.Mesh(g,m);a.position.set(x,y,z);a.castShadow=!!sh;a.receiveShadow=true;p.add(a);return a};
+  const hemi=new T.HemisphereLight(C('#efe9ff'),C('#4a3350'),.8);sc.add(hemi);const LC={sun0:C('#fff1dc'),sun1:C('#ff7a5c'),sky0:C('#efe9ff'),sky1:C('#ffb0a0'),gr0:C('#4a3350'),gr1:C('#7a2030'),bg0:C('#2a2138'),bg1:C('#4a1a2a')};let heat=0;
+  const sun=new T.DirectionalLight(C('#fff1dc'),1.05);sun.position.set(-14,30,10);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);
+  Object.assign(sun.shadow.camera,{left:-22,right:22,top:22,bottom:-22,near:5,far:70});sun.shadow.bias=-.0006;sc.add(sun);

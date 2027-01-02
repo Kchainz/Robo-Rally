@@ -1,0 +1,80 @@
+{
+@include core/settings.js
+@include sound/basics.js
+@include sound/old-menu-tune.js
+@include sound/song-setup.js
+@include sound/voices-and-cheers.js
+@include sound/songs.js
+/* ---------- picture ---------- */
+let gfx=null;
+function makeGfx(){
+@include scene/setup.js
+@include scene/deck.js
+@include arenas/factory.js
+@include scene/corners.js
+@include robots/build.js
+@include effects/golden-explosion.js
+@include scene/balls.js
+@include arenas/ice-rink.js
+@include arenas/junkyard.js
+@include arenas/backdrop-switch.js
+@include arenas/ice-rink-blizzard.js
+@include arenas/floors.js
+@include robots/moods.js
+@include arenas/junkyard-tires.js
+@include arenas/junkyard-machines.js
+@include arenas/ice-rink-life.js
+@include arenas/airport.js
+@include arenas/crowd.js
+@include arenas/passers-by.js
+@include arenas/airport-clothes.js
+@include arenas/airport-cat.js
+@include arenas/airport-luggage.js
+@include arenas/moving-parts.js
+@include robots/lead-celebrations.js
+@include arenas/animate.js
+@include effects/power-ups.js
+@include effects/sparks-and-confetti.js
+@include arenas/airport-sunset.js
+@include arenas/ice-rink-northern-lights.js
+@include arenas/airport-chime.js
+@include cameras/match.js
+@include cameras/winner.js
+@include cameras/entrances.js
+@include scene/draw.js
+@include scene/graphics-quality.js
+@include scene/commands.js
+}
+try{gfx=makeGfx()}catch(e){console.error(e);$('go').style.fontSize='20px';$('go').style.webkitTextStroke='0';$('go').textContent='This browser could not start 3D graphics, which the game needs.'}
+
+@include match/pop-up-words.js
+@include match/events.js
+@include robots/names-and-voices.js
+@include sound/tires.js
+@include robots/noises.js
+@include robots/taunts.js
+@include sound/crowd.js
+@include match/rallies-and-saves.js
+@include sound/effects.js
+@include match/goal-and-winner.js
+@include controls/keys-and-controllers.js
+@include controls/menus-by-controller.js
+@include controls/touch.js
+@include menus/score-bar.js
+@include menus/match-setup.js
+@include menus/volume.js
+@include sound/entrances.js
+@include match/start.js
+@include menus/robot-select-simple.js
+@include menus/robot-select.js
+@include menus/pause-and-results.js
+@include online/connect.js
+@include online/lobby.js
+@include menus/arena-select.js
+@include online/match-sync.js
+@include online/phone-controller.js
+@include online/leave.js
+@include match/loop.js
+@include menus/title-screen.js
+/*TUNING-PANEL (the test build puts tools/tune-panel.js here)*/
+}
